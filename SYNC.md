@@ -1,6 +1,6 @@
 # Agent Setup
 
-> **Last updated:** 2026-11-20 Asia/Bangkok (UTC+07:00)
+> **Last updated:** 2026-11-29 Asia/Bangkok (UTC+07:00)
 
 `~/.agents` คือที่เก็บหลัก (`npx skills` ลง skill ที่นี่) Claude ใช้ symlink ใน `~/.claude/skills` ส่วนคอลัมน์ Codex ตรวจเฉพาะ `~/.codex/skills` (แถว AGENTS.md ตรวจ `~/.codex/AGENTS.md`): ❌ = ไม่มีไฟล์/symlink (ที่ถูกต้อง), ✅ = มี symlink หลุดเข้ามา ทั้งที่ Codex เห็น skill ผ่าน `~/.agents/skills` เองอยู่แล้ว
 
@@ -25,6 +25,13 @@
 - `DESIGN.md`: token และสเปกภาพของดีไซน์ (ส่วนบน = ของที่ import มา, ส่วนล่าง = override ของโปรเจกต์)
 - `docs/*.md`: เอกสารเฉพาะเรื่อง เช่น `overview.md`, `date-time.md`, `tech-stack.md` อ่านเมื่อแตะงานนั้น
 - `.agents/skills/*/SKILL.md`: ขั้นตอนเฉพาะงาน เช่น สร้าง module, reports, permissions
+
+## Memory
+
+ปิด Memory ทั้ง Claude Code และ Codex เมื่อตั้งค่าเครื่องใหม่ และข้ามไฟล์ Memory ที่สร้างอัตโนมัติเมื่อ sync การตั้งค่าระหว่างเครื่อง
+
+- **Claude Code** ตั้ง `"autoMemoryEnabled": false` ใน `~/.claude/settings.json` และตรวจสวิตช์ Auto memory ด้วย `/memory` [เอกสาร Claude Code](https://code.claude.com/docs/en/memory#enable-or-disable-auto-memory)
+- **Codex** ตั้ง `memories = false` ใต้ `[features]` ใน `~/.codex/config.toml` และตรวจด้วย `codex features list` โดยแถว `memories` ต้องแสดง `false` [เอกสาร Codex](https://learn.chatgpt.com/docs/customization/memories#configure-local-memories)
 
 ## Skills (`~/.agents/skills`)
 
