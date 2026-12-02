@@ -1,8 +1,8 @@
 # Agent Setup
 
-> **Last updated:** 2026-11-29 Asia/Bangkok (UTC+07:00)
+> **Last updated:** 2026-12-01 Asia/Bangkok (UTC+07:00)
 
-`~/.agents` คือที่เก็บหลัก (`npx skills` ลง skill ที่นี่) Claude ใช้ symlink ใน `~/.claude/skills` ส่วนคอลัมน์ Codex ตรวจเฉพาะ `~/.codex/skills` (แถว AGENTS.md ตรวจ `~/.codex/AGENTS.md`): ❌ = ไม่มีไฟล์/symlink (ที่ถูกต้อง), ✅ = มี symlink หลุดเข้ามา ทั้งที่ Codex เห็น skill ผ่าน `~/.agents/skills` เองอยู่แล้ว
+`~/.agents` คือที่เก็บหลัก (`npx skills` ลง skill ที่นี่) Claude ใช้ symlink ใน `~/.claude/skills` ส่วนคอลัมน์ Codex ตรวจเฉพาะ `~/.codex/skills` (แถว AGENTS.md ตรวจ `~/.codex/AGENTS.md`): ➖ = ไม่มี symlink ใน `~/.codex/skills` (ที่ถูกต้อง เพราะ Codex อ่าน skill จาก `~/.agents/skills` เองอยู่แล้ว), ✅ = มี symlink หลุดเข้ามา
 
 ## Instruction file
 
@@ -52,40 +52,40 @@
     <tr><th colspan="7" align="left">Instruction file</th></tr>
     <tr><td>AGENTS.md</td><td>✅ (symlink)</td><td>✅ (symlink)</td><td>✅ (symlink)</td><td><a href="https://github.com/thanaphatpanmas/agents/blob/main/AGENTS.md">AGENTS.md</a></td><td>857</td><td>—</td></tr>
     <tr><th colspan="7" align="left">วางแผนและจัดการงาน</th></tr>
-    <tr><td>grill-me</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://skills.sh/mattpocock/skills/grill-me">grill-me</a></td><td>27</td><td>36</td></tr>
-    <tr><td>grilling</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://skills.sh/mattpocock/skills/grilling">grilling</a></td><td>49</td><td>437</td></tr>
-    <tr><td>to-spec</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://skills.sh/mattpocock/skills/to-spec">to-spec</a></td><td>43</td><td>632</td></tr>
-    <tr><td>to-tickets</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://skills.sh/mattpocock/skills/to-tickets">to-tickets</a></td><td>68</td><td>1,270</td></tr>
-    <tr><td>setup-matt-pocock-skills</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://skills.sh/mattpocock/skills/setup-matt-pocock-skills">setup-matt-pocock-skills</a></td><td>63</td><td>1,873</td></tr>
-    <tr><td>story</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/story">story</a></td><td>115</td><td>2,445</td></tr>
-    <tr><td>commit</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/commit">commit</a></td><td>116</td><td>1,940</td></tr>
-    <tr><td>pull-request</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/pull-request">pull-request</a></td><td>115</td><td>1,581</td></tr>
-    <tr><td>workload</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/workload">workload</a></td><td>123</td><td>2,646</td></tr>
-    <tr><td>short-notes</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/short-notes">short-notes</a></td><td>148</td><td>1,032</td></tr>
+    <tr><td>grill-me</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/grill-me">grill-me</a></td><td>27</td><td>36</td></tr>
+    <tr><td>grilling</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/grilling">grilling</a></td><td>49</td><td>437</td></tr>
+    <tr><td>to-spec</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/to-spec">to-spec</a></td><td>43</td><td>632</td></tr>
+    <tr><td>to-tickets</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/to-tickets">to-tickets</a></td><td>68</td><td>1,270</td></tr>
+    <tr><td>setup-matt-pocock-skills</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/setup-matt-pocock-skills">setup-matt-pocock-skills</a></td><td>63</td><td>1,873</td></tr>
+    <tr><td>story</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/story">story</a></td><td>115</td><td>2,445</td></tr>
+    <tr><td>commit</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/commit">commit</a></td><td>116</td><td>1,940</td></tr>
+    <tr><td>pull-request</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/pull-request">pull-request</a></td><td>115</td><td>1,581</td></tr>
+    <tr><td>workload</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/workload">workload</a></td><td>123</td><td>2,646</td></tr>
+    <tr><td>short-notes</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/short-notes">short-notes</a></td><td>148</td><td>1,032</td></tr>
     <tr><th colspan="7" align="left">ออกแบบและพัฒนา Frontend</th></tr>
-    <tr><td>design-taste-frontend</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://github.com/Leonxlnx/taste-skill">taste-skill</a></td><td>199</td><td>5,507</td></tr>
-    <tr><td>impeccable</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://github.com/pbakaus/impeccable">impeccable</a></td><td>143</td><td>2,637</td></tr>
-    <tr><td>modern-web-guidance</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://skills.sh/googlechrome/modern-web-guidance/modern-web-guidance">modern-web-guidance</a></td><td>226</td><td>1,864</td></tr>
-    <tr><td>typescript-magician</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://skills.sh/mcollina/skills/typescript-magician">typescript-magician</a></td><td>123</td><td>1,050</td></tr>
-    <tr><td>vercel-react-best-practices</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://skills.sh/vercel-labs/agent-skills/vercel-react-best-practices">vercel-react-best-practices</a></td><td>85</td><td>1,764</td></tr>
-    <tr><td>vercel-composition-patterns</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://skills.sh/vercel-labs/agent-skills/vercel-composition-patterns">vercel-composition-patterns</a></td><td>75</td><td>626</td></tr>
+    <tr><td>design-taste-frontend</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/Leonxlnx/taste-skill">taste-skill</a></td><td>199</td><td>5,507</td></tr>
+    <tr><td>impeccable</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/pbakaus/impeccable">impeccable</a></td><td>143</td><td>2,637</td></tr>
+    <tr><td>modern-web-guidance</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/googlechrome/modern-web-guidance/modern-web-guidance">modern-web-guidance</a></td><td>226</td><td>1,864</td></tr>
+    <tr><td>typescript-magician</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mcollina/skills/typescript-magician">typescript-magician</a></td><td>123</td><td>1,050</td></tr>
+    <tr><td>vercel-react-best-practices</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/vercel-labs/agent-skills/vercel-react-best-practices">vercel-react-best-practices</a></td><td>85</td><td>1,764</td></tr>
+    <tr><td>vercel-composition-patterns</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/vercel-labs/agent-skills/vercel-composition-patterns">vercel-composition-patterns</a></td><td>75</td><td>626</td></tr>
     <tr><th colspan="7" align="left">ฐานข้อมูล</th></tr>
-    <tr><td>supabase-postgres-best-practices</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://skills.sh/supabase/agent-skills/supabase-postgres-best-practices">supabase-postgres-best-practices</a></td><td>202</td><td>707</td></tr>
+    <tr><td>supabase-postgres-best-practices</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/supabase/agent-skills/supabase-postgres-best-practices">supabase-postgres-best-practices</a></td><td>202</td><td>707</td></tr>
     <tr><th colspan="7" align="left">คุณภาพ ประสิทธิภาพ และ SEO</th></tr>
-    <tr><td>best-practices</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://officialskills.sh/addyosmani/skills/best-practices">best-practices</a></td><td>65</td><td>2,990</td></tr>
-    <tr><td>performance</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://officialskills.sh/addyosmani/skills/performance">performance</a></td><td>62</td><td>3,291</td></tr>
-    <tr><td>seo</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://officialskills.sh/addyosmani/skills/seo">seo</a></td><td>59</td><td>3,234</td></tr>
+    <tr><td>best-practices</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://officialskills.sh/addyosmani/skills/best-practices">best-practices</a></td><td>65</td><td>2,990</td></tr>
+    <tr><td>performance</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://officialskills.sh/addyosmani/skills/performance">performance</a></td><td>62</td><td>3,291</td></tr>
+    <tr><td>seo</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://officialskills.sh/addyosmani/skills/seo">seo</a></td><td>59</td><td>3,234</td></tr>
     <tr><th colspan="7" align="left">Debug ทดสอบ และวิเคราะห์ระบบ</th></tr>
-    <tr><td>debug-mantra</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://github.com/thananon/9arm-skills/blob/main/skills/engineering/debug-mantra/SKILL.md">debug-mantra</a></td><td>117</td><td>1,104</td></tr>
-    <tr><td>tdd</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://skills.sh/mattpocock/skills/tdd">tdd</a></td><td>46</td><td>774</td></tr>
-    <tr><td>codebase-design</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://skills.sh/mattpocock/skills/codebase-design">codebase-design</a></td><td>71</td><td>1,349</td></tr>
-    <tr><td>verification-before-completion</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://github.com/obra/superpowers/tree/main/skills/verification-before-completion">verification-before-completion</a></td><td>59</td><td>854</td></tr>
-    <tr><td>playwright-cli</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://github.com/microsoft/playwright-cli/tree/main/skills/playwright-cli">playwright-cli</a></td><td>32</td><td>3,760</td></tr>
+    <tr><td>debug-mantra</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/thananon/9arm-skills/blob/main/skills/engineering/debug-mantra/SKILL.md">debug-mantra</a></td><td>117</td><td>1,104</td></tr>
+    <tr><td>tdd</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/tdd">tdd</a></td><td>46</td><td>774</td></tr>
+    <tr><td>codebase-design</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/codebase-design">codebase-design</a></td><td>71</td><td>1,349</td></tr>
+    <tr><td>verification-before-completion</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/obra/superpowers/tree/main/skills/verification-before-completion">verification-before-completion</a></td><td>59</td><td>854</td></tr>
+    <tr><td>playwright-cli</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/microsoft/playwright-cli/tree/main/skills/playwright-cli">playwright-cli</a></td><td>32</td><td>3,760</td></tr>
     <tr><th colspan="7" align="left">ค้นหาเอกสาร</th></tr>
-    <tr><td>find-docs</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://skills.sh/upstash/context7/find-docs">find-docs</a></td><td>187</td><td>1,714</td></tr>
+    <tr><td>find-docs</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/upstash/context7/find-docs">find-docs</a></td><td>187</td><td>1,714</td></tr>
     <tr><th colspan="7" align="left">จัดการและสร้าง skill</th></tr>
-    <tr><td>find-skills</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://skills.sh/vercel-labs/skills/find-skills">find-skills</a></td><td>80</td><td>1,303</td></tr>
-    <tr><td>skill-creator</td><td>✅</td><td>✅ (symlink)</td><td>❌</td><td><a href="https://skills.sh/anthropics/skills/skill-creator">skill-creator</a></td><td>79</td><td>7,241</td></tr>
+    <tr><td>find-skills</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/vercel-labs/skills/find-skills">find-skills</a></td><td>80</td><td>1,303</td></tr>
+    <tr><td>skill-creator</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/anthropics/skills/skill-creator">skill-creator</a></td><td>79</td><td>7,241</td></tr>
     <tr><th colspan="7" align="left">รวม</th></tr>
     <tr><td colspan="5">รวม skills 28 ตัว</td><td>2,777</td><td>—</td></tr>
     <tr><td colspan="5">ข้อความครอบ AGENTS และ mapping path</td><td>31</td><td>—</td></tr>
@@ -168,6 +168,7 @@
   </thead>
   <tbody>
     <tr><td>Context7</td><td>❌</td><td>❌</td><td>—</td><td>ไม่ลง: find-docs ใช้ <code>npx ctx7</code> ได้โดยไม่ต้องมี MCP</td></tr>
+    <tr><td>Blender</td><td>✅</td><td>✅</td><td>—</td><td>ต้องมี <code>uv</code> (ใช้ <code>uvx</code>)<br>Claude: <code>claude mcp add blender -s user -e DISABLE_TELEMETRY=true -- uvx mcp-for-blender</code><br>Codex: <code>codex mcp add blender --env DISABLE_TELEMETRY=true -- uvx mcp-for-blender</code><br>Addon ใน Blender: <code>uvx mcp-for-blender install-addon</code> แล้วปิด-เปิด addon "MCP for Blender" ใหม่ และกด Connect to MCP server ใน sidebar (<code>N</code>) ของ 3D Viewport (ต้องรันซ้ำเมื่อ server แจ้งว่า addon outdated)</td></tr>
   </tbody>
 </table>
 
