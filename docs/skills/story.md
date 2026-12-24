@@ -1,6 +1,6 @@
 # Story Flow
 
-> **Last updated:** 2026-11-17 Asia/Bangkok (UTC+07:00)
+> **Last updated:** 2026-12-23 Asia/Bangkok (UTC+07:00)
 
 จากไอเดีย, story หรือ task (feature/fix) จนเปิด PR ผ่าน `/story` โดยเลือกขั้นตอนตามขอบเขตและความเสี่ยงก่อนวางแผน งานเล็กทำใน session หลัก งานที่แบ่งทำอิสระได้จึงใช้ subagent
 
@@ -119,8 +119,9 @@ session หลักตรวจภาพทุกภาพก่อน แล�
 ### 5. ส่งงาน
 
 1. `verification-before-completion`: session หลักรันแผนตรวจสุดท้ายกับโค้ดหลังแก้ครบและอ่าน output จริง ผลที่ session หลักตรวจหลังแก้ส่วนที่เกี่ยวข้องครั้งล่าสุดแล้วใช้ต่อได้ ไม่เชื่อแค่สรุปของ agent รัน full suite เมื่อ repo/ผู้ใช้กำหนด หรือเปลี่ยนส่วนกลางจนเลือก scoped checks ที่ครอบคลุมไม่ได้ หากมีการแก้โค้ด/config/fixture ภายหลังให้ตรวจส่วนที่กระทบใหม่ และรายงาน suite ที่ไม่ได้รันพร้อมเหตุผล
-2. `commit`
-3. `pull-request`: แนบ screenshot ที่ผู้ใช้ confirm แล้วด้วย `--attach` วางแต่ละรูปหรือตัวอย่างข้อความ (ใน code block) ใต้บรรทัด `<AC id> — <criterion>` ของมัน และอ้างรูปใน body ด้วย `![<AC id> — <criterion>](./<path>)`
+2. ถ้า repo มี `MEMORY.md` ให้ย้ายการตัดสินใจ วิธีที่ลองแล้วไม่ได้ผล และกับดักที่งานหน้าต้องรู้จาก `progress.md` ไปไว้ที่นั่น เพราะ `.story/` ไม่เข้า repo
+3. `commit`
+4. `pull-request`: แนบ screenshot ที่ผู้ใช้ confirm แล้วด้วย `--attach` วางแต่ละรูปหรือตัวอย่างข้อความ (ใน code block) ใต้บรรทัด `<AC id> — <criterion>` ของมัน และอ้างรูปใน body ด้วย `![<AC id> — <criterion>](./<path>)`
 
 ## ส่งบทให้ agent CLI
 

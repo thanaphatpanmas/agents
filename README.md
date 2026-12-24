@@ -6,6 +6,8 @@ Shared instructions and reusable skills for working with coding agents across pr
 
 - [Coding principles](AGENTS.md) — The shared instructions for investigating, implementing, and verifying changes.
 - [Setup and sync](SYNC.md) — How this repository's instructions and skills are organized across Codex and Claude Code.
+- [Way of working](docs/workflow.md) — Which workflow fits which task, project memory, and how to run a long improvement loop (Thai).
+- [Wiki](wiki/index.md) — What outside sources say about working with AI, summarized and cross-checked (Thai). Add or ask about a source by naming the wiki in your prompt.
 - [Story workflow](docs/skills/story.md) — How the planning and delivery skills fit together.
 
 ## Skills in this repository

@@ -77,3 +77,13 @@ For multi-step tasks, state a brief plan:
 ```
 
 When done, briefly state what changed, what wasn't verified, and any known limitations or risks. For a change that touches a collection, name the largest one and how each new query, loop and list stays bounded.
+
+## 7. Project Memory
+
+**Write down what the code cannot tell the next session.**
+
+- If the project root has a `MEMORY.md`, read it before starting work and again after the context is compacted.
+- In the same task, record decisions with their reason, experiments with their measured result and whether they were kept, and traps that cost time. One dated entry each, one or two lines.
+- Leave out what the code, Git history or project docs already show. Never write secrets or personal data.
+- When an entry turns out wrong or outdated, fix or delete it right away.
+- If there is no `MEMORY.md`, propose one when something is worth keeping; don't create it unasked.

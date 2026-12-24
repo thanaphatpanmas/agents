@@ -1,6 +1,6 @@
 # Agent Setup
 
-> **Last updated:** 2026-12-01 Asia/Bangkok (UTC+07:00)
+> **Last updated:** 2026-12-23 Asia/Bangkok (UTC+07:00)
 
 `~/.agents` คือที่เก็บหลัก (`npx skills` ลง skill ที่นี่) Claude ใช้ symlink ใน `~/.claude/skills` ส่วนคอลัมน์ Codex ตรวจเฉพาะ `~/.codex/skills` (แถว AGENTS.md ตรวจ `~/.codex/AGENTS.md`): ➖ = ไม่มี symlink ใน `~/.codex/skills` (ที่ถูกต้อง เพราะ Codex อ่าน skill จาก `~/.agents/skills` เองอยู่แล้ว), ✅ = มี symlink หลุดเข้ามา
 
@@ -23,10 +23,13 @@
 - `CLAUDE.md`: มีแค่ `@AGENTS.md` เพื่อให้ Claude Code อ่านไฟล์เดียวกับ agent อื่น
 - `ARCHITECTURE.md`: โครงสร้าง package/module, ที่วางไฟล์, data flow, i18n ownership, API naming, มาตรฐาน UI
 - `DESIGN.md`: token และสเปกภาพของดีไซน์ (ส่วนบน = ของที่ import มา, ส่วนล่าง = override ของโปรเจกต์)
+- `MEMORY.md`: การตัดสินใจ ผลการทดลอง และกับดักที่โค้ด, Git และเอกสารไม่ได้บอก
 - `docs/*.md`: เอกสารเฉพาะเรื่อง เช่น `overview.md`, `date-time.md`, `tech-stack.md` อ่านเมื่อแตะงานนั้น
 - `.agents/skills/*/SKILL.md`: ขั้นตอนเฉพาะงาน เช่น สร้าง module, reports, permissions
 
 ## Memory
+
+ใช้ `MEMORY.md` ที่ root ของแต่ละโปรเจกต์แทน memory อัตโนมัติ เพราะอ่าน แก้ และลบเองได้ และ Claude กับ Codex ใช้ไฟล์เดียวกัน กฎอยู่ใน [AGENTS.md](AGENTS.md) ข้อ 7 ส่วนวิธีใช้อยู่ใน [docs/workflow.md](docs/workflow.md)
 
 ปิด Memory ทั้ง Claude Code และ Codex เมื่อตั้งค่าเครื่องใหม่ และข้ามไฟล์ Memory ที่สร้างอัตโนมัติเมื่อ sync การตั้งค่าระหว่างเครื่อง
 
@@ -42,7 +45,7 @@
 - นับด้วย o200k_base (ประมาณ)
 - `story` ยังตั้ง `disable-model-invocation: true` ให้ผู้ใช้เป็นคนเริ่ม ส่วน `grill-me`, `to-spec`, `to-tickets`, `setup-matt-pocock-skills` เปิดให้ agent เรียกเพื่อประสาน flow: เอา `disable-model-invocation: true` ออก และตั้ง `agents/openai.yaml` → `policy.allow_implicit_invocation: true`
 - สี่ skill วางแผนเป็นแพ็กเกจภายนอกที่แก้ใน `~/.agents/skills` บนเครื่องนี้: ปรับ description ให้ใช้เมื่อผู้ใช้ขอหรือ `story` ต้องการขั้นนั้น และให้ `grill-me` อ่าน `grilling/SKILL.md` ได้เมื่อไม่มี Skill tool การติดตั้งหรืออัปเดตแพ็กเกจอาจทับการปรับนี้ ให้ตรวจสองค่า invocation ข้างต้นและเงื่อนไขการเรียกอีกครั้ง
-- ต้นฉบับ `story` อยู่ใน `skills/story/`; สำเนาที่ใช้งานอยู่ใน `~/.agents/skills/story/` ต้องคัดลอกไฟล์ที่แก้ตามด้วย ตัวเลข token ในตารางเป็นค่าประมาณจากรอบก่อนปรับ flow
+- ต้นฉบับ `story` อยู่ใน `skills/story/`; สำเนาที่ใช้งานอยู่ใน `~/.agents/skills/story/` ต้องคัดลอกไฟล์ที่แก้ตามด้วย
 
 <table>
   <thead>
@@ -50,14 +53,14 @@
   </thead>
   <tbody>
     <tr><th colspan="7" align="left">Instruction file</th></tr>
-    <tr><td>AGENTS.md</td><td>✅ (symlink)</td><td>✅ (symlink)</td><td>✅ (symlink)</td><td><a href="https://github.com/thanaphatpanmas/agents/blob/main/AGENTS.md">AGENTS.md</a></td><td>857</td><td>—</td></tr>
+    <tr><td>AGENTS.md</td><td>✅ (symlink)</td><td>✅ (symlink)</td><td>✅ (symlink)</td><td><a href="https://github.com/thanaphatpanmas/agents/blob/main/AGENTS.md">AGENTS.md</a></td><td>1,232</td><td>—</td></tr>
     <tr><th colspan="7" align="left">วางแผนและจัดการงาน</th></tr>
     <tr><td>grill-me</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/grill-me">grill-me</a></td><td>27</td><td>36</td></tr>
     <tr><td>grilling</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/grilling">grilling</a></td><td>49</td><td>437</td></tr>
     <tr><td>to-spec</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/to-spec">to-spec</a></td><td>43</td><td>632</td></tr>
     <tr><td>to-tickets</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/to-tickets">to-tickets</a></td><td>68</td><td>1,270</td></tr>
     <tr><td>setup-matt-pocock-skills</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/setup-matt-pocock-skills">setup-matt-pocock-skills</a></td><td>63</td><td>1,873</td></tr>
-    <tr><td>story</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/story">story</a></td><td>115</td><td>2,445</td></tr>
+    <tr><td>story</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/story">story</a></td><td>115</td><td>4,203</td></tr>
     <tr><td>commit</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/commit">commit</a></td><td>116</td><td>1,940</td></tr>
     <tr><td>pull-request</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/pull-request">pull-request</a></td><td>115</td><td>1,581</td></tr>
     <tr><td>workload</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/workload">workload</a></td><td>123</td><td>2,646</td></tr>
@@ -65,6 +68,7 @@
     <tr><th colspan="7" align="left">ออกแบบและพัฒนา Frontend</th></tr>
     <tr><td>design-taste-frontend</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/Leonxlnx/taste-skill">taste-skill</a></td><td>199</td><td>5,507</td></tr>
     <tr><td>impeccable</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/pbakaus/impeccable">impeccable</a></td><td>143</td><td>2,637</td></tr>
+    <tr><td>ui-ux-pro-max</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/nextlevelbuilder/ui-ux-pro-max-skill/ui-ux-pro-max">ui-ux-pro-max</a></td><td>119</td><td>4,419</td></tr>
     <tr><td>modern-web-guidance</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/googlechrome/modern-web-guidance/modern-web-guidance">modern-web-guidance</a></td><td>226</td><td>1,864</td></tr>
     <tr><td>typescript-magician</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mcollina/skills/typescript-magician">typescript-magician</a></td><td>123</td><td>1,050</td></tr>
     <tr><td>vercel-react-best-practices</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/vercel-labs/agent-skills/vercel-react-best-practices">vercel-react-best-practices</a></td><td>85</td><td>1,764</td></tr>
@@ -87,9 +91,9 @@
     <tr><td>find-skills</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/vercel-labs/skills/find-skills">find-skills</a></td><td>80</td><td>1,303</td></tr>
     <tr><td>skill-creator</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/anthropics/skills/skill-creator">skill-creator</a></td><td>79</td><td>7,241</td></tr>
     <tr><th colspan="7" align="left">รวม</th></tr>
-    <tr><td colspan="5">รวม skills 28 ตัว</td><td>2,777</td><td>—</td></tr>
+    <tr><td colspan="5">รวม skills 29 ตัว</td><td>2,896</td><td>—</td></tr>
     <tr><td colspan="5">ข้อความครอบ AGENTS และ mapping path</td><td>31</td><td>—</td></tr>
-    <tr><th colspan="5" align="left">รวมทั้งหมด (ประมาณ, o200k_base)</th><th>3,665</th><th>—</th></tr>
+    <tr><th colspan="5" align="left">รวมทั้งหมด (ประมาณ, o200k_base)</th><th>4,159</th><th>—</th></tr>
   </tbody>
 </table>
 
@@ -116,6 +120,7 @@
     <tr><th colspan="3" align="left">ออกแบบและพัฒนา Frontend</th></tr>
     <tr><td>design-taste-frontend</td><td>สร้างเว็บบริษัท สินค้า หรือร้านค้าไม่ให้ดู generic (v2.5): เขียน copy ก่อน วางหน้าเป็นจอ สุ่ม palette และ hero ด้วย script แล้วตรวจใน headless Chrome (ต้องมี Node 22+ และ Chrome) ไม่ครอบคลุม dashboard/หน้าแอปแล้ว (ใช้ <code>impeccable</code>)</td><td><code>/design-taste-frontend</code>, สร้าง/รีดีไซน์ landing page, เว็บบริษัท สินค้า ร้านค้า SaaS หรือเกม, บอกว่าหน้าดู generic/&quot;AI-made&quot;</td></tr>
     <tr><td>impeccable</td><td>ออกแบบและปรับ UI: layout, typography, สี, motion, UX copy, accessibility และ responsive</td><td><code>/impeccable init</code>, <code>/impeccable audit</code>, <code>/impeccable critique</code>, <code>/impeccable polish</code></td></tr>
+    <tr><td>ui-ux-pro-max</td><td>ค้นหาแนวทางออกแบบ UI/UX และสร้าง design system จากสไตล์ ชุดสี คู่ฟอนต์ และแนวทาง accessibility</td><td><code>/ui-ux-pro-max</code> ใน Claude Code, <code>$ui-ux-pro-max</code> ใน Codex, ออกแบบหรือรีวิว UI</td></tr>
     <tr><td>modern-web-guidance</td><td>แนวทาง HTML/CSS/JS ฝั่ง client แบบใหม่ จาก Google Chrome</td><td><code>/modern-web-guidance</code>, งาน UI, layout, scroll/animation, web API, ฟอร์ม, accessibility</td></tr>
     <tr><td>typescript-magician</td><td>generic type, ลบ <code>any</code>, type guard, แก้ compiler error</td><td><code>/typescript-magician</code>, ถามเรื่อง TypeScript type, generic, ลบ <code>any</code>, type error</td></tr>
     <tr><td>vercel-react-best-practices</td><td>ปรับ performance ของ React/Next.js</td><td><code>/vercel-react-best-practices</code>, เขียน/รีวิว/refactor React หรือ Next.js</td></tr>
@@ -175,3 +180,9 @@
 ## จัดการ skill
 
 ติดตั้งและดูแล skill ด้วย [`npx skills`](https://github.com/vercel-labs/skills)
+
+ติดตั้ง `ui-ux-pro-max` แบบ global สำหรับ Codex และ Claude Code
+
+```sh
+npx skills add nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max -a codex claude-code -g
+```
