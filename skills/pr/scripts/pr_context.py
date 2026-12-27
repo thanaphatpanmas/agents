@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print, as JSON, what the pull-request skill needs to open a PR/MR for the current branch.
+"""Print, as JSON, what the pr skill needs to open a PR/MR for the current branch.
 
 Usage:
   pr_context.py REPO [--base BRANCH]
@@ -11,8 +11,11 @@ the fewest commits beyond, so a stacked branch (feature-b on feature-a on dev) g
 feature-a, and a branch cut from dev gets dev while dev is ahead of main. From a
 long-lived branch (main, dev, uat, prod...) only other long-lived branches are offered,
 always marked ambiguous, since promotion order (dev -> main -> prod) is a team choice.
+With --base, only that branch is checked. A failing git command stops the script, so an
+error never reads as a clean worktree or a pushed branch.
 Run `git fetch --prune <remote>` first so remote branches are current.
 """
+import heapq
 import json
 import re
 import shutil
@@ -34,17 +37,38 @@ IN_PROGRESS = {
     "CHERRY_PICK_HEAD": "cherry-pick",
     "REVERT_HEAD": "revert",
 }
-TEMPLATE_PATTERNS = [
-    re.compile(r"^(\.github/|docs/)?pull_request_template\.md$", re.I),
-    re.compile(r"^\.github/pull_request_template/[^/]+\.md$", re.I),
-    re.compile(r"^\.gitlab/merge_request_templates/[^/]+\.md$", re.I),
+TEMPLATE_PATHSPECS = [
+    f":(icase,glob){path}" for path in (
+        "pull_request_template.md", ".github/pull_request_template.md", "docs/pull_request_template.md",
+        ".github/pull_request_template/*.md", ".gitlab/merge_request_templates/*.md",
+    )
 ]
+AHEAD_BEHIND = "%(ahead-behind:HEAD)"  # git 2.41+: counts every branch in one pass
 
 
 def git(repo, *args):
     """Run git in repo; return stdout, or None when the command fails."""
     result = subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True)
     return result.stdout.strip() if result.returncode == 0 else None
+
+
+def required(repo, *args):
+    """Like git(), for commands that must work: a failure stops the script."""
+    out = git(repo, *args)
+    if out is None:
+        sys.exit(f"git {args[0]} failed in {repo}")
+    return out
+
+
+def lines(repo, *args):
+    """Yield git's output one line at a time, so a remote with thousands of branches is never held whole."""
+    with subprocess.Popen(["git", "-C", repo, *args], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          encoding="utf-8", errors="surrogateescape") as proc:
+        for line in proc.stdout:
+            yield line.rstrip("\n")
+        error = proc.stderr.read().strip()
+    if proc.returncode:
+        sys.exit(f"git {args[0]} failed in {repo}: {error}")
 
 
 def parse_remote(url):
@@ -90,7 +114,7 @@ def detect_platform(host, cli):
 
 
 def pick_remote(repo, branch):
-    remotes = (git(repo, "remote") or "").split()
+    remotes = required(repo, "remote").split()
     configured = git(repo, "config", f"branch.{branch}.remote")
     if configured in remotes:
         return configured
@@ -111,41 +135,58 @@ def default_branch(repo, remote):
 
 def ahead_behind(repo, ref):
     """(commits only in HEAD, commits only in ref)."""
-    counts = git(repo, "rev-list", "--left-right", "--count", f"{ref}...HEAD")
-    if not counts:
-        return None
-    behind, ahead = (int(n) for n in counts.split())
+    behind, ahead = (int(n) for n in required(repo, "rev-list", "--left-right", "--count", f"{ref}...HEAD").split())
     return ahead, behind
 
 
-def rank_bases(repo, remote, branch, default):
+def counts_in_one_pass(repo):
+    return git(repo, "for-each-ref", "--count=1", f"--format={AHEAD_BEHIND}") is not None
+
+
+def remote_branches(repo, remote):
+    """Yield (name, ahead, behind) for each branch on the remote."""
     prefix = f"refs/remotes/{remote}/"
-    refs = (git(repo, "for-each-ref", "--format=%(refname)", prefix) or "").splitlines()
-    candidates = []
-    for ref in refs:
-        name = ref.removeprefix(prefix)
-        if name in ("HEAD", branch):
-            continue
-        counts = ahead_behind(repo, f"{remote}/{name}")
-        # ahead == 0: the branch already holds everything here (merged, or stacked on top of it).
-        if not counts or counts[0] == 0:
-            continue
-        ahead, behind = counts
-        rank = 0 if name == default else 1 if name in INTEGRATION_BRANCHES else 2
-        candidates.append({"branch": name, "ahead": ahead, "behind": behind, "rank": rank})
+    if counts_in_one_pass(repo):
+        for line in lines(repo, "for-each-ref", f"--format=%(refname)%00{AHEAD_BEHIND}", prefix):
+            ref, counts = line.split("\0")
+            only_ref, only_head = counts.split()
+            yield ref[len(prefix):], int(only_head), int(only_ref)
+        return
+    for ref in lines(repo, "for-each-ref", "--format=%(refname)", prefix):
+        yield (ref[len(prefix):], *ahead_behind(repo, ref))
+
+
+def rank_bases(repo, remote, branch, default, long_lived):
+    """The closest few remote branches this one could target, and how many could at all."""
+    total = 0
+
+    def candidates():
+        nonlocal total
+        for name, ahead, behind in remote_branches(repo, remote):
+            # ahead == 0: the branch already holds everything here (merged, or stacked on top of it).
+            if name in ("HEAD", branch) or ahead == 0:
+                continue
+            rank = 0 if name == default else 1 if name in INTEGRATION_BRANCHES else 2
+            # From a long-lived branch, feature branches left on the remote after merging are not targets.
+            if long_lived and rank == 2:
+                continue
+            total += 1
+            yield {"branch": name, "ahead": ahead, "behind": behind, "rank": rank}
+
     # Fewest commits beyond wins; on a tie, long-lived branches beat feature branches,
     # then the one whose tip is nearest the fork point (dev contains main, but a branch cut from main sits on main).
-    candidates.sort(key=lambda c: (c["ahead"], c["rank"] == 2, c["behind"], c["rank"], c["branch"]))
-    return candidates
+    best = heapq.nsmallest(MAX_CANDIDATES, candidates(),
+                           key=lambda c: (c["ahead"], c["rank"] == 2, c["behind"], c["rank"], c["branch"]))
+    return best, total
 
 
 def suggest_base(candidates, total):
     if not candidates:
         return None, "no remote branch is behind this branch: it is already merged or has no commits of its own", False
     best = candidates[0]
-    tied = [c for c in candidates if c["ahead"] == best["ahead"] and c["rank"] < 2]
-    # Unless exactly one tied long-lived branch still sits at the fork point (dev == main, or both moved on),
-    # the graph can't tell which one the branch was cut from.
+    # As close and of the same kind (long-lived or feature): unless exactly one of them still sits at the
+    # fork point (dev == main, two stacked parents on one commit, or all moved on), the graph can't tell.
+    tied = [c for c in candidates if c["ahead"] == best["ahead"] and (c["rank"] == 2) == (best["rank"] == 2)]
     ambiguous = len(tied) > 1 and sum(c["behind"] == 0 for c in tied) != 1
     reason = (
         f"{best['ahead']} commit(s) here are not on {best['branch']}, "
@@ -156,14 +197,24 @@ def suggest_base(candidates, total):
     return best["branch"], reason, ambiguous
 
 
+def named_base(repo, remote, branch, base):
+    """The base the user named, checked; the graph is not searched."""
+    if base == branch:
+        sys.exit(f"The base can't be {branch} itself: name the branch it should merge into")
+    if git(repo, "check-ref-format", f"refs/heads/{base}") is None:
+        sys.exit(f"'{base}' is not a branch name")
+    if not git(repo, "rev-parse", "--verify", "--quiet", f"refs/remotes/{remote}/{base}"):
+        sys.exit(f"Base branch '{base}' is not on {remote}; push it or pick another")
+    ahead, behind = ahead_behind(repo, f"{remote}/{base}")
+    candidate = {"branch": base, "ahead": ahead, "behind": behind}
+    if not ahead:
+        return None, f"{base} already holds every commit on {branch}", candidate
+    return base, "named by the user", candidate
+
+
 def git_path_exists(repo, name):
-    path = git(repo, "rev-parse", "--git-path", name)
-    return bool(path) and (Path(repo) / path).exists()
-
-
-def find_templates(repo):
-    files = (git(repo, "ls-files") or "").splitlines()
-    return [f for f in files if any(p.match(f) for p in TEMPLATE_PATTERNS)]
+    path = required(repo, "rev-parse", "--git-path", name)
+    return (Path(repo) / path).exists()
 
 
 def main():
@@ -184,14 +235,17 @@ def main():
     branch = git(repo, "branch", "--show-current")
     if not branch:
         sys.exit("HEAD is detached: check out a branch first")
+    head = git(repo, "rev-parse", "--verify", "--quiet", "HEAD^{commit}")
+    if not head:
+        sys.exit(f"{branch} has no commits yet")
 
     in_progress = next((op for marker, op in IN_PROGRESS.items() if git_path_exists(repo, marker)), None)
-    dirty = len((git(repo, "status", "--porcelain") or "").splitlines())
+    dirty = len(required(repo, "status", "--porcelain").splitlines())
 
     remote = pick_remote(repo, branch)
     if not remote:
         sys.exit("No remote to open a pull request on (none, or several and none is 'origin')")
-    host, project = parse_remote(git(repo, "remote", "get-url", remote) or "")
+    host, project = parse_remote(required(repo, "remote", "get-url", remote))
     cli = {"gh": cli_status("gh", host), "glab": cli_status("glab", host)}
     default = default_branch(repo, remote)
 
@@ -209,19 +263,12 @@ def main():
         push["unpushed"], push["behind"] = ahead_behind(repo, remote_branch)
 
     long_lived = branch == default or branch in INTEGRATION_BRANCHES
-    all_candidates = rank_bases(repo, remote, branch, default)
-    # From a long-lived branch, feature branches left on the remote after merging are not targets.
-    candidates = [c for c in all_candidates if c["rank"] < 2] if long_lived else all_candidates
-
     if base_arg:
-        if not git(repo, "rev-parse", "--verify", "--quiet", f"refs/remotes/{remote}/{base_arg}"):
-            sys.exit(f"Base branch '{base_arg}' is not on {remote}; push it or pick another")
-        if any(c["branch"] == base_arg for c in all_candidates):
-            suggested, reason, ambiguous = base_arg, "named by the user", False
-        else:
-            suggested, reason, ambiguous = None, f"{base_arg} already holds every commit on {branch}", False
+        suggested, reason, candidate = named_base(repo, remote, branch, base_arg)
+        ambiguous, candidates = False, [candidate]
     else:
-        suggested, reason, ambiguous = suggest_base(candidates, len(candidates))
+        candidates, total = rank_bases(repo, remote, branch, default, long_lived)
+        suggested, reason, ambiguous = suggest_base(candidates, total)
         if long_lived and suggested:
             reason = f"{branch} is a long-lived branch, so this is a promotion PR; confirm the target. {reason}"
             ambiguous = True
@@ -229,6 +276,7 @@ def main():
     print(json.dumps({
         "repo": repo,
         "branch": branch,
+        "head_oid": head,
         "on_default_branch": branch == default,
         "long_lived_branch": long_lived,
         "in_progress": in_progress,
@@ -243,11 +291,12 @@ def main():
         "push": push,
         "base": {
             "suggested": suggested,
+            "oid": required(repo, "rev-parse", f"refs/remotes/{remote}/{suggested}") if suggested else None,
             "reason": reason,
             "ambiguous": ambiguous,
             "candidates": [{k: c[k] for k in ("branch", "ahead", "behind")} for c in candidates[:MAX_CANDIDATES]],
         },
-        "templates": find_templates(repo),
+        "templates": required(repo, "ls-files", "--", *TEMPLATE_PATHSPECS).splitlines(),
     }, indent=2))
 
 

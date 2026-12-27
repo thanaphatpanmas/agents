@@ -1,0 +1,5 @@
+interface:
+  display_name: "Setup Wiki"
+  short_description: "Set up a wiki as the project's memory"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+# Keep top-level keys above the first [table]; TOML assigns keys below a header to that table.
+model_auto_compact_token_limit = 400000
+
+[features]
+memories = false

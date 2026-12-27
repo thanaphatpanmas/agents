@@ -43,7 +43,10 @@ EOF
 
 ## Reviewers and assignees
 
-From step 7: pass usernames comma-separated with `--reviewer` and `--assignee` (both CLIs, create and update); **Me** is `@me` on `gh`, and on `glab` the `username` from `glab api user`. On update, `gh pr edit` uses `--add-reviewer` / `--add-assignee`, and `glab mr update` uses `--reviewer` / `--assignee`, which replace the current lists.
+From step 7: on create, pass usernames comma-separated with `--reviewer` and `--assignee` (both CLIs); **Me** is `@me` on `gh`, and on `glab` the `username` from `glab api user`. On update, change only the difference from the current lists (see "Verify"), so a deselected person really goes and nobody is added twice:
+
+- `gh pr edit <n> --add-reviewer <new> --remove-reviewer <dropped> --add-assignee <new> --remove-assignee <dropped>`
+- `glab mr update <n> --reviewer +<new>,-<dropped> --assignee +<new>,-<dropped>`: a name without `+` or `-` replaces the whole list
 
 A typed name may not be the exact username (on self-hosted GitLab, `somchai` can be `somchai.k`), and an unknown one fails the command. Names offered from recent PRs are already exact. Check typed ones first:
 
@@ -55,6 +58,17 @@ glab api 'users?search=<name>'                               # fields: username,
 ```
 
 One hit: use its username. Several: ask which. None: ask again.
+
+## Verify
+
+After create or update, and for the current lists before an update:
+
+```bash
+gh pr view <n> --json url,headRefOid,baseRefName,isDraft,reviewRequests,assignees
+glab mr view <n> --output json   # fields: web_url, sha, target_branch, draft, reviewers, assignees, force_remove_source_branch
+```
+
+`headRefOid` / `sha` must be `head_oid` from `pr_context.py`; right after a push the host may lag, so look once more before calling it a difference. `reviewRequests` lists only reviewers who haven't reviewed yet.
 
 ## Delete branch after merge
 

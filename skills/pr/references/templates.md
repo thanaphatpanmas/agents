@@ -20,6 +20,9 @@ Covers the whole branch at the depth its size calls for.
 - **Changes**: what changed, grouped by area for large branches. Name modules, endpoints, commands and config keys, not line edits
 - **Testing**: only what was really run and what it showed, plus steps a reviewer can follow. Never claim a check passed when you don't know; say what wasn't tested
 - **Always call out**: behavior users will notice, migrations, new env vars or config and how to apply them, dependency changes, risks, follow-ups left undone, and merge order for a stacked PR
+- **If it goes wrong**, in the Notes of every medium or large PR and of any PR touching permissions, money, stored data or a public API: who or what it hits, and how to undo it. Write "revert this PR" only when that is enough, and name what a revert can't bring back: dropped or rewritten data, messages already sent, an API others already call
+- **A small diagram** in the Summary when the flow or structure changed and a picture says it faster than prose: a call tree, a component tree or a Mermaid chart, 15 lines at most
+- **Screenshots go under their criterion**: a visible `<AC id> — <criterion>` line, then its image with the same text as alt, or its text sample in a code block. `.story/` is not in git, so a path left as text is a dead link, and an attachment nothing refers to piles up at the end of the PR
 - **Keep out**: diff stats, file-by-file trivia, conversation chatter, tool or agent names, secrets and personal data from logs or screenshots
 - **Issue links** (`Closes #123`) only when the number appears in the branch name, commits, conversation or user's notes
 - **Checkboxes** in a repo template: tick only what you verified
@@ -32,6 +35,7 @@ type(scope): summary                       title, all sizes
 
 ## Summary                                 all sizes: why, then the approach (1–3 sentences)
 Depends on #12, which must merge first.    stacked PRs only
+<call tree, component tree or Mermaid>     only when the flow or structure changed
 
 ## Changes                                 medium: one flat list; large: one ### group per area
 - change
@@ -41,10 +45,12 @@ Depends on #12, which must merge first.    stacked PRs only
 - Not tested: ...
 
 ## Screenshots                             UI changes only
-![Settings page after saving](./<path>)    GitHub: one per image, same path as its `--attach`; GitLab: placed after upload (cli.md)
+AC1 — Settings are kept after saving       with criteria: this line above each image or text sample
+![AC1 — Settings are kept after saving](./<path>)    GitHub: one per image, same path as its `--attach`; GitLab: placed after upload (cli.md)
 ### Before / after                         only when pairs were supplied: caption, then the image or the text pair (table or diff); always expanded, never inside <details>
 
-## Notes                                   only when needed: migrations, config, risks, follow-ups
+## Notes                                   migrations, config, risks, follow-ups
+If it goes wrong: ... Undo: ...            medium, large and sensitive PRs
 
 BREAKING CHANGE: ...                       only with `!` in the title: what breaks, how to migrate
 Closes #123                                only when the number is known
@@ -57,7 +63,7 @@ Decide by scope, not line count. When torn between two sizes, pick the larger.
 | Size | When | Description |
 | --- | --- | --- |
 | small | one change in one area: typo, one-line fix, version bump | Summary of 1–2 sentences + Testing |
-| medium | one feature or fix across several files | Summary + 2–8 flat Changes bullets + Testing (+ Screenshots, Notes) |
+| medium | one feature or fix across several files | Summary + 2–8 flat Changes bullets + Testing + Notes (+ Screenshots) |
 | large | several areas or layers, a new module, a migration or a breaking change | Summary + Changes grouped by area + Testing + Notes |
 
 ## Small
@@ -106,6 +112,9 @@ in progress or already closed.
 ## Notes
 The server still accepts participant/committee changes after a round
 closes; only the UI blocks them. Follow-up needed.
+
+If it goes wrong: staff can't edit forms in an open round. Undo: revert
+this PR; nothing stored changes.
 ```
 
 ## Large (stacked)
@@ -145,6 +154,8 @@ targets its branch `feat/refresh-token-table`.
 ## Notes
 - Set `JWT_SECRET` and `REFRESH_TOKEN_TTL_DAYS` (default 30) before deploying
 - Every user is logged out once after the deploy
+- If it goes wrong: nobody can log in, on web or mobile. Undo: revert this
+  PR; everyone logs in once more, and `refresh_tokens` can stay
 
 BREAKING CHANGE: protected endpoints now require an
 `Authorization: Bearer <token>` header; cookie sessions are rejected.

@@ -23,9 +23,10 @@ python3 <skill-dir>/scripts/collect_commits.py --since YYYY-MM-DD --until YYYY-M
 ```
 
 - Run it from a few days before the range to a week after it, so the commits around an empty day at either edge are visible (step 5), but write only the days inside the range.
-- Prints each day with time, repo, hash, subject, size (+added/-deleted) and the top 3 `areas` touched. An area is the file's directory path with common code-layout folders (`src`, `components`, `services`, `tests`, …) removed, so what's left is mostly the feature name. It's a hint, not the tag.
+- A `#` line per repo gives its label (the folder name, with its parent when two repos share one) and how many commits matched. Each day then lists time, repo label, hash, subject, size (+added/-deleted) and the top 3 `areas` touched. An area is the file's directory path with common code-layout folders (`src`, `components`, `services`, `tests`, …) removed, so what's left is mostly the feature name. It's a hint, not the tag.
 - Under each commit, its message body, indented, without `Co-Authored-By`/`Signed-off-by` trailers. Commits made with the `commit` skill have a detailed body: why, then a bullet per change, grouped under area labels (`API:`, `Web:`) in big commits. It's the best record of what a commit holds.
-- Matches `git config user.name` across all branches; pass `--author` if commits were made under another name
+- A commit counts, on any branch, when its author name or email is exactly the repo's `git config user.name` or `user.email`. For work under another name, pass `--author <text>` per identity, the usual one too: plain text found in `Name <email>`, any case
+- A commit seen again in a clone, or as a rebased or cherry-picked copy, is listed once (`copies skipped`); different repos' commits are never merged
 - Times are author times (when the commit was made, even if it was rebased later) in the local timezone. Commits before 05:00 are shifted to the previous day and marked `late-night`, since that's still the previous day's work
 
 Not every commit is work to log. Version bumps, merges, lockfile-only changes and tool-generated commits (agent session checkpoints, auto-saves, often huge or empty) are by-products of the real work around them. Don't give them entries. Subjects usually follow Conventional Commits (`type(scope): summary`): the scope hints the module, the type the kind of work, and `build(deps)` bumps, release commits and `style` (formatting-only) commits are by-products too. A squash-merge commit (on GitHub its subject ends in `(#123)`) repeats its branch's commits, so it is a by-product when those commits are in the log too.
@@ -34,17 +35,19 @@ A commit message can be vague ("wip", "update") or cover several things ("fix lo
 
 ## 3. Read the pull requests
 
-A PR written with the `pull-request` skill sums up a whole branch: why, changes grouped by area, testing. For each repo with a GitHub or GitLab remote, list the user's PRs updated since the range start:
+A PR written with the `pr` skill sums up a whole branch: why, changes grouped by area, testing. For each repo with a GitHub or GitLab remote, have the host list the user's PRs updated since the range start:
 
 ```bash
-cd <repo> && gh pr list --author @me --state all --search "updated:>=YYYY-MM-DD" --limit 50 --json number,title,body,headRefName,createdAt,mergedAt,commits
-cd <repo> && glab mr list --author <username> --all --per-page 50 --output json   # <username> from `glab api user`; keep MRs whose updated_at is in range
+cd <repo> && gh pr list --author @me --state all --search "updated:>=YYYY-MM-DD" --limit 100 --json number,title,body,headRefName,createdAt,mergedAt,commits
+cd <repo> && glab api --paginate --output ndjson "projects/:fullpath/merge_requests?author_username=<username>&updated_after=YYYY-MM-DDT00:00:00Z&per_page=100"   # <username>: glab api user --jq .username
 ```
+
+`gh` stops at `--limit`: when 100 come back, list again in two halves split by a `created:` date, and if a half still fills up, say in the notes that PRs may be missing.
 
 Use them to:
 - **Name the work**: the PR's Summary and Changes describe a feature better than any single commit.
 - **Group commits**: commits in one PR are one feature, so they share a tag.
-- **Find the real days**: after a squash merge with the branch deleted, the local log holds only the squash commit, dated the merge day. The PR's own commits give the days the work was done (gh: `commits[].authoredDate`; GitLab: `glab api projects/:id/merge_requests/<iid>/commits`, field `authored_date`). Place the work on those days, not the merge day.
+- **Find the real days**: after a squash merge with the branch deleted, the local log holds only the squash commit, dated the merge day. The PR's own commits give the days the work was done (gh: `commits[].authoredDate`; GitLab: `glab api --paginate "projects/:fullpath/merge_requests/<iid>/commits?per_page=100"`, field `authored_date`). Place the work on those days, not the merge day.
 
 Opening or merging a PR is not an entry on its own. If `gh`/`glab` is missing, not logged in or offline, skip this step, work from commits alone, and say so in the notes.
 
@@ -81,19 +84,7 @@ The user normally commits each task soon after finishing. Infer work on an empty
 
 ## 7. Output format
 
-Put the result in one fenced `text` block, ready to paste:
-
-```text
-June 2026
-Week 1 (01/06/2026 - 07/06/2026)
-Day 1 (01/06/2026)
-(3h) [Sales/Order/Order List] CRUD, Filter, Pagination
-(2h) [Sales/Order/Order Detail] Status Timeline, Print Receipt
-Day 2 (02/06/2026)
-(2h) [Sales/Order/Order Export] Database, API (?)
-Day 3 (03/06/2026)
-(2h) [Sales/Order/Order Export] Export Button, Excel Format
-```
+Put the result in one fenced `text` block, ready to paste, shaped like [the example](references/example.md):
 
 - Month header (`October 2026`) only when the range starts a month or the user's draft has one. A week belongs to the month of its Monday, and `Week N` means the Nth Monday of that month.
 - Dates are `dd/mm/yyyy`, zero-padded. `Day N` is the weekday number (Mon = 1 … Sun = 7), so Saturday is always Day 6 even when earlier days are missing.
@@ -107,4 +98,5 @@ After the block, add short notes in the user's language:
 - lines where the split or wording was a guess
 - late-night or weekend commits you moved
 - commits whose message didn't match the change, in case they want to reword them before pushing
-- repos whose PRs couldn't be read
+- repos whose PRs couldn't be read, or whose list may be cut off
+- identities passed with `--author`, so the user can check whose work was counted

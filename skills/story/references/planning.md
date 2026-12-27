@@ -6,12 +6,14 @@ Read this before starting or resuming planning. Story coordinates the installed 
 
 Use the runtime's skill invocation tool when available. Otherwise locate and read the installed `SKILL.md` and follow it and its references in the main session. If a required skill is missing or model invocation is disabled, report that specific blocker; do not bypass it or silently invent a replacement workflow. Read only the skills required by the current step.
 
+`setup-matt-pocock-skills` and `to-tickets` start only when the user types them. When the work needs one, save the checkpoint, say why in a sentence, give the exact line to type (`/to-tickets`) and end the turn. Once it has run, record what it published and continue from the checkpoint. A user who would rather skip tickets keeps the PR groups in `spec.md` instead.
+
 | Skill | Call when | Carry forward |
 | --- | --- | --- |
-| `setup-matt-pocock-skills` | Planning needs a tracker and `docs/agents/issue-tracker.md` is missing or unusable | Existing repo configuration and any tracker choice already supplied; confirm only unresolved choices |
+| `setup-matt-pocock-skills` (typed by the user) | Planning needs a tracker and `docs/agents/issue-tracker.md` is missing or unusable | Existing repo configuration and any tracker choice already supplied; confirm only unresolved choices |
 | `grill-me` | The request leaves material behavior, scope or business decisions unresolved after reading the repo | Known requirements and unanswered decisions; finish when shared understanding is confirmed |
 | `to-spec` | The request needs a full spec and none is usable yet | Agreed requirements and seams; confirm the proposed spec before publishing and record its issue URL or local path |
-| `to-tickets` | The spec spans several areas and lacks a usable breakdown | The approved spec and existing tickets; confirm only new or changed slices and dependencies before publication |
+| `to-tickets` (typed by the user) | The spec spans several areas and lacks a usable breakdown | The approved spec and existing tickets; confirm only new or changed slices and dependencies before publication |
 
 Choose the scope/risk route in step 1 before calling planning skills. For a local spec, read its supplied path directly; setup is needed only if a later step needs a tracker. A small low-risk feature or fix uses the short spec without forcing setup, an interview or tickets. An existing issue or long spec alone does not force a heavier route. With an existing spec, resolve substantive gaps before building, but do not publish a duplicate spec just to fit this flow.
 

@@ -50,7 +50,7 @@ The test: every changed line should trace directly to the user's request.
 - Handle errors at system boundaries (user input, I/O, external APIs). No error handling or fallbacks for scenarios that can't happen.
 - Preserve existing validation, error handling, security, and accessibility behavior.
 - Validate untrusted input; use parameterized queries and context-aware output encoding (OWASP Top 10).
-- Design every data path for production volume: assume any collection that grows with usage will reach 1,000,000 rows, whether it lives in a database, behind an API or in a local store. Bounded data access is correctness, not a speculative feature; YAGNI never removes it.
+- Design every data path for production volume: treat any collection as unbounded unless its size is bounded by design, whether it lives in a database, behind an API or in a local store. Bounded data access is a correctness requirement, not a speculative feature; YAGNI never overrides it.
 - Never hold, filter, sort, count or aggregate a whole collection in application code. Request pages with a capped page size from whatever owns the data and let it filter and sort; in the UI, lists paginate, infinite-scroll or virtualize. An unbounded request, or an arbitrary cap such as "fetch 1000 and assume that is everything", is a bug. When an API you do not control cannot page, report the limit instead of loading everything silently.
 - Only sets that cannot grow with usage may load whole: enums and `as const` lists in code, or catalogs bounded by design and confirmed by a total count. Anything users create is open-ended, however few rows exist today.
 - Never hardcode, log, or commit secrets, tokens, or personal data.
@@ -77,13 +77,3 @@ For multi-step tasks, state a brief plan:
 ```
 
 When done, briefly state what changed, what wasn't verified, and any known limitations or risks. For a change that touches a collection, name the largest one and how each new query, loop and list stays bounded.
-
-## 7. Project Memory
-
-**Write down what the code cannot tell the next session.**
-
-- If the project root has a `MEMORY.md`, read it before starting work and again after the context is compacted.
-- In the same task, record decisions with their reason, experiments with their measured result and whether they were kept, and traps that cost time. One dated entry each, one or two lines.
-- Leave out what the code, Git history or project docs already show. Never write secrets or personal data.
-- When an entry turns out wrong or outdated, fix or delete it right away.
-- If there is no `MEMORY.md`, propose one when something is worth keeping; don't create it unasked.
