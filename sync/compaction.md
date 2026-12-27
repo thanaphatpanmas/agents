@@ -2,7 +2,7 @@
 
 > **Last updated:** 2026-12-28 Asia/Bangkok (UTC+07:00)
 
-compact ที่ราว 400k token เพื่อไม่ให้ context ยาวจนแต่ละเทิร์นใช้ token มาก ส่วนที่หายตอน compact กลับมาอ่านจาก `wiki/` ได้ เพราะกฎ `## Wiki` ให้จดทันทีและอ่านใหม่หลัง compact
+Claude Code และ Codex ตั้งให้ compact ที่ราว 400k token เพื่อไม่ให้ context ยาวจนแต่ละเทิร์นใช้ token มาก ส่วน OpenCode ใช้ค่าเริ่มต้นที่คิดจาก window ของแต่ละโมเดล ส่วนที่หายตอน compact กลับมาอ่านจาก `wiki/` ได้ เพราะกฎ `## Wiki` ให้จดทันทีและอ่านใหม่หลัง compact
 
 - **Claude Code** ตั้ง `"autoCompactWindow": 400000` ใน `~/.claude/settings.json` ใช้กับทุกโมเดล และไม่เกิน window ของแต่ละโมเดล ขนาดที่บันทึกรายโมเดลไว้ใน `modelSettings` ด้วย `/autocompact` จะมาก่อนค่านี้ ค่าเริ่มต้น `auto` ของโมเดล 1M รุ่นปัจจุบันเป็น 400k อยู่แล้ว ค่านี้กันไว้เผื่อ `auto` ของรุ่นหลังเปลี่ยน ที่ 400k จะ compact จริงที่ราว 367k ตรวจด้วย `/autocompact` แบบไม่ใส่ค่า [เอกสาร Claude Code](https://code.claude.com/docs/en/model-config#set-the-auto-compact-window)
 - **Codex** ตั้ง `model_auto_compact_token_limit = 400000` ใน `~/.codex/config.toml` ต้องวางก่อนหัวข้อ `[...]` แรก ไม่อย่างนั้นจะกลายเป็นค่าของหัวข้อนั้น Codex ไม่ให้ค่านี้เกิน 90% ของ window เอง `gpt-6.2-sol` (500k) จึง compact ที่ 400k แทน 450k ส่วนโมเดล 272k ยังใช้ค่าเดิมที่ราว 245k [เอกสาร Codex](https://developers.openai.com/codex/config-reference)

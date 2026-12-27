@@ -207,7 +207,7 @@ Codex และ OpenCode อ่าน `AGENTS.md` ส่วน Claude Code อ�
 | ความจำผิดได้ ต้องมีคนตรวจ ลบข้อที่ผิด และ prune ให้ตรงกับปัจจุบัน | `evidence`, ข้อที่ขัดกับ wiki ต้องบอกคุณ, README แก้ให้ตรงปัจจุบัน และ `/wiki lint` ที่แก้เฉพาะข้อที่คุณตกลง |
 | งาน loop ทำต่อได้โดยไม่หยุดถาม ตัดสินใจเองแล้วจดเหตุผล | orchestrator ของ OpenCode ไม่หยุดถามเมื่อเป้าหมายบอกให้ทำต่อไปเรื่อยๆ ส่วนเงื่อนไขหยุด เช่นเวลาหรือเป้าตัวเลข ใส่ในเป้าหมายเอง ถ้าไม่มี หรือเป้าหมายให้ปรับตัวเลขแต่ไม่บอกคำสั่งวัด orchestrator จะถามครั้งเดียวก่อนเริ่ม |
 | จดลงไฟล์ทันที ส่วนที่หายตอน compact จึงกลับมาอ่านได้ | จดทันทีทุกเรื่อง loop เพิ่มแถวทันทีที่วัดผลได้โดยไม่รอจบ loop และกฎให้อ่าน index, README และไฟล์ experiment ของ loop ที่กำลังรันใหม่หลัง compact |
-| compact ก่อน context ยาวจนแต่ละเทิร์นใช้ token มาก | ตั้ง compaction ของ Claude Code, Codex และ OpenCode ดู [Compaction](../../sync/compaction.md) |
+| compact ก่อน context ยาวจนแต่ละเทิร์นใช้ token มาก | ตั้ง compaction ของ Claude Code กับ Codex ส่วน OpenCode ใช้ค่าเริ่มต้น ดู [Compaction](../../sync/compaction.md) |
 | ใช้ Markdown ธรรมดาใน repo แทน memory อัตโนมัติของเครื่องมือ | wiki อยู่ใน repo และปิด memory อัตโนมัติ ดู [Memory](../../sync/memory.md) |
 | มีกฎตายตัวว่าเหตุการณ์ไหนต้องจด | กฎส่วน Write บอกว่าเหตุการณ์ไหนต้องจดทันที และ `/wiki` save เป็นตัวกันพลาด ยังไม่มี hook ค่อยเพิ่มเมื่อเห็นว่า agent ลืมจดบ่อย |
 | ไม่ทำ graph ความรู้ | ไม่ใช้ Obsidian หรือ graph view |

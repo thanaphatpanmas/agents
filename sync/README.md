@@ -8,7 +8,7 @@
 | --- | --- |
 | [instructions.md](instructions.md) | `AGENTS.md` ต้นฉบับ, symlink ของแต่ละเครื่องมือ และไฟล์ instruction ระดับโปรเจกต์ |
 | [memory.md](memory.md) | ใช้ `wiki/` แทน memory อัตโนมัติ และวิธีปิด memory ของ Claude Code กับ Codex |
-| [compaction.md](compaction.md) | จุด compact ราว 400k token ของ Claude Code, Codex และ OpenCode |
+| [compaction.md](compaction.md) | จุด compact ราว 400k token ของ Claude Code กับ Codex และค่าเริ่มต้นของ OpenCode |
 | [opencode.md](opencode.md) | ต้นฉบับ config ของ OpenCode, ติดตั้งและซิงก์, ค่าที่ใช้ และวิธีตรวจหลังซิงก์ |
 | [claude-code.md](claude-code.md) | ต้นฉบับค่าหลักของ Claude Code, ติดตั้งและซิงก์ และวิธีตรวจหลังซิงก์ |
 | [codex.md](codex.md) | ต้นฉบับค่าหลักของ Codex, ติดตั้งและซิงก์ และวิธีตรวจหลังซิงก์ |

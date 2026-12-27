@@ -34,7 +34,7 @@ cp -n agents/opencode/*.md ~/.config/opencode/agents/
 
 กฎสุดท้ายที่ตรงกับคำขอมีผล จึงต้องวาง `deny` ราย agent หลัง `ask` ส่วนกลาง ถ้าต้องการอนุมัติครั้งเดียวให้เลือก **Allow once** การเปิด `--auto` จะอนุมัติ `ask` อัตโนมัติ กฎ `shell` ตรวจข้อความคำสั่ง ส่วน `edit` ตรวจเครื่องมือแก้ไฟล์ จึงไม่ครอบคลุมทุกวิธีที่โปรแกรมภายนอกอาจใช้แก้ไฟล์
 
-- **ค่าเริ่มต้นที่คงไว้**: ใช้ `build` เมื่อไม่ได้เลือก agent, เปิด snapshots และ background compaction, เก็บข้อความล่าสุดราว 15k token หลัง compact และปิด warming ดูค่า buffer ใน [Compaction](compaction.md)
+- **ค่าเริ่มต้นที่คงไว้**: ใช้ `build` เมื่อไม่ได้เลือก agent, เปิด snapshots และ background compaction, เว้นที่ว่าง 15% ของ window ก่อน compact, เก็บข้อความล่าสุดราว 15k token หลัง compact และปิด warming ดูจุดเริ่ม compact ของแต่ละโมเดลใน [Compaction](compaction.md)
 
 ## ตรวจหลังซิงก์
 
