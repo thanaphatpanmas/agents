@@ -393,7 +393,9 @@ def main():
                            args.include, args.allow_secret)
         if reasons:
             held[path] = reasons
-    to_add = [p for p in candidates if p not in held]
+    # git add fails on a deletion that is already staged, and it needs nothing more
+    gone = {path for xy, path in entries if xy[0] == "D" and not os.path.lexists(Path(repo.path, path))}
+    to_add = [p for p in candidates if p not in held and p not in gone]
 
     # Stage into a copy of the index first, so the checks read exactly what the commit would hold
     with tempfile.TemporaryDirectory() as scratch:

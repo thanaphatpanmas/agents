@@ -94,6 +94,18 @@ class CommitTests(Sandbox):
         self.assertIn("D\tremove", self.git(repo, "diff", "--cached", "--name-status", "--no-renames"))
         self.assertIn("dist/  generated: 1 new files", result.stdout)
 
+    def test_deletion_already_staged_survives_every_run(self):
+        repo = self.repo()
+        self.commit(repo, "old", "1")
+        self.git(repo, "rm", "-q", "old")
+        (repo / "new").touch()
+        self.assertIn("D  old", self.scan(repo).stdout)
+        self.scan(repo, "--stage")
+        self.scan(repo, "--stage")  # a rerun, as after a cancelled commit
+        self.scan(repo, "--restage")
+        self.assertEqual(self.files(repo), {"new"})
+        self.assertIn("D\told", self.git(repo, "diff", "--cached", "--name-status", "--no-renames"))
+
     def test_tracked_generated_folder_stays_in(self):
         repo = self.repo()
         self.commit(repo, "dist/keep.js", "old")
