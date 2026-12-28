@@ -3,7 +3,7 @@ import unittest
 
 from support import SKILLS
 
-NAMES = ("commit", "pr", "screenshot", "workload")
+NAMES = ("commit", "pr", "screenshot", "story", "workload")
 
 
 class SharedTests(unittest.TestCase):

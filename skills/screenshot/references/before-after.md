@@ -11,7 +11,7 @@ Write the pages as `pair(...)` calls and run the same `steps.js` twice: `capture
 
 ## Get the old code running
 
-- **Nothing is edited yet**: run the before side now, against the running app. This is the cheap moment, so take it ahead of the first edit
+- **Nothing the app runs is edited yet**: run the before side now, against the running app. This is the cheap moment, so take it ahead of the first edit to the app
   - Called for this side only, as `/story` does right after branching: look at the images, keep `capture/steps.js` and return to the caller. The after run reuses that file, adds the `shot` calls, and does the pairs, table and hand-over
 - **Already edited**: the old code needs a folder and a server of its own, and that server starts only after the user's yes. A request for before/after, however clear, isn't that yes: they may not expect a second copy of their app on the same backend. If their message already allows the server itself, start at 3
   1. Finish and clean up everything that needs only the new code: the other images, the after side, `index.html` and `evidence.md` if there is one

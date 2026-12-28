@@ -17,11 +17,13 @@ Conventional Commits, the same rules as a commit subject. Many teams squash-merg
 Covers the whole branch at the depth its size calls for.
 
 - **Why first**: the problem or goal and the approach, from the conversation when you have it. Don't invent motivation
-- **Changes**: what changed, grouped by area for large branches. Name modules, endpoints, commands and config keys, not line edits
-- **Testing**: only what was really run and what it showed, plus steps a reviewer can follow. Never claim a check passed when you don't know; say what wasn't tested
+- **Changes**: what changed, grouped by area for large branches. Name modules, endpoints, commands and config keys, not line edits, and domain concepts by the names in the repo's `GLOSSARY.md` when it has one
+- **Testing**: before and after first, when both were really seen: the test, command or output that showed the problem before the change and shows it gone now; for a visible change the screenshots carry it. Then only what was really run and what it showed, plus steps a reviewer can follow. Never claim a check passed when you don't know; say what wasn't tested
 - **Always call out**: behavior users will notice, migrations, new env vars or config and how to apply them, dependency changes, risks, follow-ups left undone, and merge order for a stacked PR
-- **If it goes wrong**, in the Notes of every medium or large PR and of any PR touching permissions, money, stored data or a public API: who or what it hits, and how to undo it. Write "revert this PR" only when that is enough, and name what a revert can't bring back: dropped or rewritten data, messages already sent, an API others already call
-- **A small diagram** in the Summary when the flow or structure changed and a picture says it faster than prose: a call tree, a component tree or a Mermaid chart, 15 lines at most
+- **Merge danger**, a section of its own in every medium or large PR and in any PR touching permissions, money, stored data or a public API:
+  - **Door**: two-way when reverting this PR undoes it all; one-way when a revert can't bring something back, and name it: dropped or rewritten data, messages already sent, an API others already call
+  - **Blast radius**: who or what it hits if it goes wrong, such as a shifted layout, broken consumers or mobile screens
+- **A small diagram** in the Summary when the flow or structure changed and a picture says it faster than prose: pseudocode, a call tree, a component tree, a file tree or a Mermaid chart, or a `diff` of one of them when the point is what changes in a shape that already exists; 15 lines at most
 - **Screenshots go under their criterion**: a visible `<AC id> — <criterion>` line, then its image with the same text as alt, or its text sample in a code block. `.story/` is not in git, so a path left as text is a dead link, and an attachment nothing refers to piles up at the end of the PR
 - **Keep out**: diff stats, file-by-file trivia, conversation chatter, tool or agent names, secrets and personal data from logs or screenshots
 - **Issue links** (`Closes #123`) only when the number appears in the branch name, commits, conversation or user's notes
@@ -35,12 +37,14 @@ type(scope): summary                       title, all sizes
 
 ## Summary                                 all sizes: why, then the approach (1–3 sentences)
 Depends on #12, which must merge first.    stacked PRs only
-<call tree, component tree or Mermaid>     only when the flow or structure changed
+<diagram, or a diff of one>                only when the flow or structure changed
 
 ## Changes                                 medium: one flat list; large: one ### group per area
 - change
 
-## Testing                                 all sizes: what was run and what it showed, then reviewer steps
+## Testing                                 all sizes: before/after, what was run and what it showed, reviewer steps
+- Before: `npm test -- cart` failed, 19.999999 for 3 × 6.6667    only when really seen
+- After: passed
 - [x] `npm test`: 142 passed
 - Not tested: ...
 
@@ -49,8 +53,11 @@ AC1 — Settings are kept after saving       with criteria: this line above each
 ![AC1 — Settings are kept after saving](./<path>)    GitHub: one per image, same path as its `--attach`; GitLab: placed after upload (cli.md)
 ### Before / after                         only when pairs were supplied: caption, then the image or the text pair (table or diff); always expanded, never inside <details>
 
-## Notes                                   migrations, config, risks, follow-ups
-If it goes wrong: ... Undo: ...            medium, large and sensitive PRs
+## Merge danger                            medium, large and sensitive PRs
+Door: two-way. Revert this PR; ...         one-way: name what a revert can't bring back
+Blast radius: ...                          who or what it hits if it goes wrong
+
+## Notes                                   migrations, config, follow-ups
 
 BREAKING CHANGE: ...                       only with `!` in the title: what breaks, how to migrate
 Closes #123                                only when the number is known
@@ -63,8 +70,8 @@ Decide by scope, not line count. When torn between two sizes, pick the larger.
 | Size | When | Description |
 | --- | --- | --- |
 | small | one change in one area: typo, one-line fix, version bump | Summary of 1–2 sentences + Testing |
-| medium | one feature or fix across several files | Summary + 2–8 flat Changes bullets + Testing + Notes (+ Screenshots) |
-| large | several areas or layers, a new module, a migration or a breaking change | Summary + Changes grouped by area + Testing + Notes |
+| medium | one feature or fix across several files | Summary + 2–8 flat Changes bullets + Testing (+ Screenshots) + Merge danger + Notes |
+| large | several areas or layers, a new module, a migration or a breaking change | Summary + Changes grouped by area + Testing + Merge danger + Notes |
 
 ## Small
 
@@ -76,7 +83,8 @@ Line totals showed values like 19.999999 for some discounts because
 they were rounded after summing instead of per line.
 
 ## Testing
-- [x] `npm test -- cart`: passed, including a new case for 3 × 6.6667
+- Before: a new case for 3 × 6.6667 failed with 19.999999
+- After: `npm test -- cart` passed, the new case included
 ```
 
 ## Medium
@@ -109,12 +117,13 @@ in progress or already closed.
 ![Edit and Delete disabled with a tooltip while the round runs](./screenshots/form-detail-locked.png)
 ![Save disabled with a tooltip after the round closes](./screenshots/committee-closed.png)
 
+## Merge danger
+Door: two-way. Revert this PR; nothing stored changes.
+Blast radius: staff editing evaluation forms while a round is open.
+
 ## Notes
 The server still accepts participant/committee changes after a round
 closes; only the UI blocks them. Follow-up needed.
-
-If it goes wrong: staff can't edit forms in an open round. Undo: revert
-this PR; nothing stored changes.
 ```
 
 ## Large (stacked)
@@ -151,11 +160,14 @@ targets its branch `feat/refresh-token-table`.
 - Reviewer: run `npm run db:migrate`, then log in and call
   `/auth/refresh` twice with the same token; the second call must 401
 
+## Merge danger
+Door: two-way. Revert this PR to go back to cookie sessions; everyone
+logs in once more, and `refresh_tokens` can stay.
+Blast radius: every login, on web and mobile.
+
 ## Notes
 - Set `JWT_SECRET` and `REFRESH_TOKEN_TTL_DAYS` (default 30) before deploying
 - Every user is logged out once after the deploy
-- If it goes wrong: nobody can log in, on web or mobile. Undo: revert this
-  PR; everyone logs in once more, and `refresh_tokens` can stay
 
 BREAKING CHANGE: protected endpoints now require an
 `Authorization: Bearer <token>` header; cookie sessions are rejected.

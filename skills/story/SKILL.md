@@ -1,185 +1,89 @@
 ---
 name: story
-description: >-
-  Take an idea, task list, existing spec or small change to reviewed pull requests.
-  Choose a proportional workflow before planning: handle small low-risk features
-  directly, delegate independent work when useful, and require security review for
-  sensitive changes. Coordinate missing planning, focused verification and reusable
-  UI evidence. Resume without repeating approved work. Run by the user as /story.
-  Not for reviewing someone else's PR or merging.
-argument-hint: "[idea | task list | #issue | issue URL | spec path | small change] [#more-issues] [cli] [compare | no-compare]"
+description: Take an idea, issue, spec, bug or small change to a reviewed pull request by chaining the planning, build, review and delivery skills.
+argument-hint: "[idea | bug | small change | #issue | issue URL | spec path] [compare | no-compare]"
 disable-model-invocation: true
 ---
 
 # Story
 
-The user hands over work and wants it back as pull requests a reviewer can trust. Match planning, tests and delegation to the behavior and risk of the change. You hold the spec and user decisions, own final verification and coordinate any delegated roles. A small feature should not inherit the full ceremony of a cross-module change.
+Story is the conductor. Each skill it calls owns its procedure; Story picks the route, hands what one skill produced to the next, keeps the run's state, and delivers one pull request per spec.
 
-Own the transitions between planning and delivery. Invoke the installed planning skills in the main session when needed; apart from the two that only the user can start, they should not have to run each command separately. Carry their answers and approvals forward. Keep business decisions and required confirmations with the user, and never treat silence as approval.
+Reply in the user's language. Write specs and tickets in English unless the repo's recent issues use another language.
 
-`cli` in the request (or asking in words to hand the work to agent CLIs) sends the roles to the user's `claude` and `codex` CLIs instead of subagents: follow `references/cli.md` wherever a step dispatches or continues an agent.
+## Calling skills
 
-Reply to the user in their language. Write the spec files, commits and PRs in English unless the repo's recent issues use another language.
+- Call each skill with the Skill tool; when the tool takes only a name, write the arguments in your message just before the call. Five are user-invoked and don't answer to it: `to-spec`, `to-tickets`, `setup-matt-pocock-skills`, `to-questionnaire` and `improve-codebase-architecture`. For those, read `../<name>/SKILL.md` from this skill's folder and follow it here, resolving its links from its own folder. Without a Skill tool, reach every skill that way
+- Give a skill only its arguments and the files it already knows (`.story/<slug>/` with its `spec.md` and `evidence.md`), so it runs exactly as it does on its own
+- A handoff is not an approval gate: carry the answers, confirmed seams, spec and tickets forward, and ask the user only what the next skill itself asks
+- Under the OpenCode `orchestrator`, `worker` takes the build slices, the review fixes and the `screenshot` captures; everything that asks the user something stays with you
+- A skill that isn't installed stops the run at that step: name it
+- When the user says to go on without asking, take each question's recommended answer, record it in `progress.md` as an assumption, and still let `pr` ask before it pushes
 
-| Reference | Read at |
+## 1. Start
+
+Stop and tell the user when this isn't a git repo or a merge or rebase is in progress. On a fresh start with uncommitted changes, ask whether to commit or stash them first, because `commit` stages everything.
+
+Keep the run's state in `.story/<slug>/progress.md` as `references/state.md` describes: create it before the first skill, or resume from it when a `.story/` folder matches the request.
+
+## 2. Route and plan
+
+Read the request and the code it touches, then take the first row that fits. Tell the user the route in one line, record it, and reroute when the impact turns out larger. Unrelated requests in one message get one run each.
+
+**Grill** means calling `grilling` and `domain-modeling` together, as `grill-with-docs` does. A **slice** is work that fits one fresh context window.
+
+| The request | Plan, then branch → build → review → deliver |
 | --- | --- |
-| `references/planning.md`: planning skills, approvals, checkpoints and publication recovery | steps 1 and 2 |
-| `references/verification.md`: check ownership, shared execution slot, evidence reuse and timing | steps 1, 3 and before running checks |
-| `references/spec.md`: the spec addendum, and the short spec for small changes | step 2 |
-| `references/roles/e2e.md`, `references/roles/dev.md`: briefs for the build | step 4 |
-| `references/roles/security.md` | step 5 |
-| `references/roles/evidence.md`: brief for handing missing captures to an agent | step 6 |
-| `references/cli.md`: roles on the `claude` and `codex` CLIs | steps 1 and 4 to 6, with `cli` |
+| See work that is already built | `screenshot`, then stop: nothing else runs |
+| Something broken, throwing, failing or slow | none: the build is `diagnosing-bugs` |
+| A small change: one local behavior on existing components and contracts | short spec |
+| A spec, as an issue or a file, that settles the behavior | grill what it leaves open → `to-tickets` if it won't fit one slice and has none |
+| An idea, task list or issue that doesn't settle the behavior yet | grill → `to-spec` → `to-tickets` if it won't fit one slice |
+| Code that should get easier to change, with no behavior asked for | `improve-codebase-architecture`, which grills the candidate the user picks → `to-spec` → `to-tickets` if it won't fit one slice |
 
-## 1. Check the repo
+A change to authorization, tenant isolation, how money is computed or charged, deleting data, a schema or data migration, or a trust boundary such as uploads or untrusted input is never small, and its review adds the security pass.
 
-**Only pictures wanted**: the request is to see work that is already built: its result, its criteria, before/after or images for a PR. Call the `screenshot` skill with it and stop there; nothing below applies.
+**Detours** from any planning step: a question to answer by trying it (does this logic hold up, what should this look like) goes to `prototype`, whose verdict goes into the spec rather than the code, its code staying on its throwaway branch; a decision only someone else can make goes to `to-questionnaire`, with its file written into `.story/<slug>/`: record it under Open and stop until the answers come back. Then the plan goes on with the answer.
 
-Work in the current repo only.
+**Short spec**: write `.story/<slug>/spec.md` with Problem, Seam (the public interface whose behavior changes, where its test goes, what that test catches and misses), Acceptance criteria (`AC1`…, each checkable from outside) and Out of scope. Confirm it with the user in one message; that confirmation covers the seam `tdd` asks for.
 
-```bash
-git status --short
-git branch --show-current
-```
+**Tracker**, only before `to-spec` or `to-tickets`: they publish to the tracker `setup-matt-pocock-skills` configures, so run setup first when `docs/agents/issue-tracker.md` is missing. When `CLAUDE.md` only imports `AGENTS.md` (`@AGENTS.md`), have setup write its `## Agent skills` block in `AGENTS.md`, where every tool reads it. Without `docs/agents/triage-labels.md`, which only comes with `triage`, publish without triage labels.
 
-**Resuming**: look for an existing `.story/` folder matching the issue, source path or request. Read its `progress.md` and `spec.md` if present. Follow `references/planning.md`: resume the first unfinished step, including planning; skip step 2 only when its approved output is still current. If several runs could match, ask which one to continue.
+Done when the route is recorded and its plan is finished: the spec published or the short spec confirmed, and the tickets published when there are any.
 
-- Recorded changes from this run on the branch `progress.md` names are work in progress, including setup files; the clean-tree stop below doesn't apply to them. Ask about unrelated changes and before switching to a different recorded branch
-- Restore only the roles still needed by the current route. Continue a live agent when available; otherwise dispatch a replacement with the recorded work. CLI sessions recorded in `progress.md` can be continued (`references/cli.md`)
-- If every group already has a PR and the request adds no new scope, report the PRs and stop
+## 3. Branch and build
 
-Stop and tell the user when:
-
-- it isn't a git repo, or a merge or rebase is in progress
-- on a fresh start, the tree has uncommitted changes: `commit` stages everything at the end, so they would land in the PR. Ask whether to commit or stash them first
-
-Then:
-
-- Find the commands and mandatory checks in `AGENTS.md` or `CLAUDE.md`, then package scripts. Discover commands for the work actually needed; don't block a non-UI change on a missing browser command. Give any agents the exact scoped commands from step 3
-- Bound each test command: test runs, the app, its database and the agents all share one machine. Cap the runner's workers at 2 (Playwright `--workers=2`, Jest or Vitest `--maxWorkers=2`), and give Playwright `--reporter=line` to avoid an interactive HTML reporter. Pass flags through package scripts correctly or call the runner directly. Select relevant Playwright projects explicitly; exclude separate UAT/visual runs only when neither the verification plan nor repo/user requirements call for them, and report exclusions. Every step and brief uses these bounded commands and the shared execution slot
-- Write `*` into `.story/.gitignore` so working files are never committed; that also holds in a worktree and where `.git` is write-protected. Add Playwright output (`test-results/`, `playwright-report/`, `.playwright-cli/`) to `.git/info/exclude` when `.gitignore` doesn't already cover it
-- Before planning, create `.story/<slug>/progress.md` using `references/planning.md`. Use `<issue>-<short-name>` when an issue is known, otherwise `<short-name>`; keep that folder when an issue is created later. Record the current branch, request and next step before calling any planning skill
-
-**Choose the route before writing a spec.** Inspect the requested behavior and affected callers first; read a supplied issue/spec as needed. Classify by scope and risk, not whether the user calls it a feature, supplies an issue or has a long spec:
-
-- **Small, low risk**: one localized behavior using established components and contracts, without changing authorization, tenant isolation, destructive behavior, money calculations, schema/data migrations or a trust boundary. Examples: add an informational dialog using the existing component, or a local display option. Use a short spec; the main session builds, reviews, verifies and captures UI evidence. No role agents by default
-- **Standard**: broader scope, uncertain impact, or any sensitive change above. Use the planning steps needed for that scope. Delegate only separable work that avoids more overhead than it creates; a single implementation owner is the default. A one-button delete or permissions dialog is not low risk
-- **Multiple groups**: split genuinely separate deliverables and apply the appropriate route to each group, steps 4 to 7 in dependency order
-
-Record the route, risk and reason in `progress.md` and tell the user briefly; choosing a route is not an extra approval gate. Reclassify if exploration or a requirement change expands the impact. With `cli`, check only CLIs for roles actually being dispatched, immediately before they are needed.
-
-**Decide on a before/after comparison** at the same time, by the rule in step 1 of the `screenshot` skill: its before side is cheap only until the first edit. Record the choice with the route and mention it to the user.
-
-## 2. Get the spec
-
-Read `references/planning.md`. The input decides which work is missing:
-
-| Input | Path |
-| --- | --- |
-| An existing spec issue or local spec, with or without tickets | fetch/read it, reuse it and its recorded approvals; resolve only missing decisions |
-| A small low-risk feature or fix | reuse the supplied spec or write and confirm the short spec from `references/spec.md`, seam included; skip tracker setup and ticket publication unless needed or requested |
-| An idea or task list without a usable spec | coordinate setup if needed, `grill-me` when unclear, then `to-spec`; `to-tickets` when the work spans several areas |
-
-Call `grill-me` and `to-spec` yourself; `setup-matt-pocock-skills` and `to-tickets` start only when the user types them. All follow their own instructions and the coordination rules in `references/planning.md`. Do not rewrite their procedures inside Story or restart planning that is already complete.
-
-**Fetch** from the supplied local path, or from where `docs/agents/issue-tracker.md` says issues live (setup comes first if a tracker is needed and not configured):
-
-- GitHub/GitLab: fetch the named issue and related tickets through the configured CLI/API. Page comments and ticket lists with a capped page size (at most 100), process one page at a time and follow pagination until the needed context is found; do not assume the first page is complete
-- Local: the files under `.scratch/<feature>/`
-
-If the request or spec references tickets you can't find, ask for their numbers or paths. If tickets have not been created yet, follow the planning rules instead.
-
-**Then, with `references/spec.md`:**
-
-1. Draft the addendum: Given/When/Then acceptance criteria, the accessible names e2e will select by, and the attack surface. Derive it from the spec's user stories and the tickets' acceptance criteria; mark anything you had to assume rather than inventing requirements
-2. For tickets, group them into PRs: one PR per group of tickets that change the same area (all the filter tickets together, say). A group never comes before a group it's blocked by
-3. Show the addendum and groups for approval. Reuse approved seams and ticket breakdowns; ask only about additions or changes not already approved. Revise until approved
-4. Save the current spec, ticket references and approved addendum to the existing `.story/<slug>/spec.md`. Keep ticket details in their tracker or local files and read them per group rather than copying the whole collection
-5. Update `progress.md` with planning approvals and each group's branch, last completed step and PR URL. Update it after every later step too; never dispatch build agents against an unapproved revision
-
-## 3. Plan verification and ownership
-
-Read `references/verification.md`. Record the checks, their scope, owner and why they cover the change, plus the browser states needed as evidence and, with the comparison on, the pages or runs to compare. Honor repo/user-required checks on every route. Prefer the existing test boundary that proves the behavior; do not automatically require unit, integration and e2e coverage of the same behavior.
-
-For new non-trivial behavior and bug fixes, use `tdd` at the approved seam. For trivial copy/style edits, use the relevant existing checks and a visual check rather than inventing tests that mirror the edit. For a dialog, verify opening/closing, keyboard/focus behavior and any changed submit/error path. Add e2e tests for important journeys or browser-only behavior when lower-level tests cannot establish it; preserve existing relevant regression coverage.
-
-## 4. Branch and build
-
-Branch first; `commit` never creates a branch. Pull the base and branch from it: the default branch or `dev` when you're on one, the previous group's branch when this group is blocked by it, otherwise ask which base to use.
+Branch before the first code edit; `commit` never creates one. The base is the branch the user names, else the current branch when it is the default branch or `dev`; on any other branch, ask.
 
 ```bash
-git switch -c <type>/<issue>-<short-name> <base>   # type: feat or fix; a group uses its first ticket's number
+git switch -c <type>/<issue>-<short-name> <base>   # <type>/<short-name> without a tracker issue
 ```
 
-With the comparison on, call `screenshot` for its before side now, before the first edit, while the branch still equals the base. Taken later, it needs a second copy of the app on the old code.
+Then, if planning left files such as `GLOSSARY.md` or wiki entries, `commit no-push` them on their own.
 
-Use a real issue number when one exists so `pr` can add `Closes #<n>`. For a small fix or local spec without tracker issues, use `<type>/<short-name>` and omit issue-closing directives. Carry this run's recorded setup changes into its branch and delivery; if switching or updating the base would overwrite them, stop and resolve that with the user.
+**Before/after**: settle it now by `screenshot`'s rule: the user's `compare` or `no-compare`, else on for a change to existing behavior or display and for a refactor that must look the same, off for something new or a one-line copy or style edit. When it is on, call `screenshot` with `.story/<slug>/`, the spec and its tickets, `compare` and "before side only", before the first code edit. A bug is the exception: take it once `diagnosing-bugs` has minimised the repro, with the symptom and the repro's data, before anything the app runs is edited, and pass that step on in a bug's handoff.
 
-For the small route, implement directly in the main session. Otherwise use a Dev agent only when delegation is useful, with `references/roles/dev.md`. Add a separate E2E agent only when there is enough independent browser-test work to justify the handoff. When both are needed, they may write in parallel under these boundaries:
+**Build** anything but a bug with `tdd` at the seams the spec confirmed; tell `tdd` they are confirmed, so it asks only about a new one. A copy or style edit uses the existing checks instead. Build a bug with `diagnosing-bugs`, keeping its throwaway loops and harnesses in `.story/<slug>/`. When the right result is a rule the report doesn't settle (how money rounds, who may see what), ask the user once the cause is confirmed and before the fix, naming the other callers the fix changes.
 
-- **E2E agent** (`references/roles/e2e.md`): writes e2e tests from the spec only, inside the Playwright test directory from `playwright.config.*`. If the project has no Playwright setup, ask the user before adding it: it's a new dependency
-- **Dev agent** (`references/roles/dev.md`): builds it with `tdd`, unit and integration tests at the approved seams, and owns every file outside the e2e directory
+- **One slice** (a bug, a small change, a spec without tickets): build it here, or hand it to `worker` under the orchestrator
+- **Tickets**: one at a time in blocking order, all on this branch, each to a fresh subagent when you have them, otherwise here
+- **A handoff** carries the ticket, short spec or bug report, the spec reference, the skill to build with and its confirmed seams, and the repo's test commands. The subagent leaves its changes uncommitted and stops at any question for the user, which you ask and answer back to it, or to a fresh one with the handoff and the uncommitted tree. It reports the test output, a bug's confirmed cause or the missing seam for its regression test, and any decision, dropped approach or trap
+- `commit no-push` each slice before the next, with `Refs: #<n>` for a tracker ticket or the bug's confirmed cause as notes, after reading a subagent's diff and test output yourself
+- A failing check goes back with its output; after three rounds that still fail, stop and show the user
 
-Follow `references/verification.md`: Dev owns the execution slot during implementation; E2E authors tests without starting the app or running them concurrently. When Dev yields the slot, the main session runs the pending browser/integration checks. Do not rerun passing Dev checks merely because of the handoff; inspect their raw output and changed files, and reserve final verification for step 7. Never treat an expected pre-implementation failure as a post-implementation pass.
+Done when every slice is committed with its tests passing.
 
-- Failures go back to the same Dev agent with the failing output, continued rather than restarted so it keeps its context (Claude Code: SendMessage; with `cli`: resume its session)
-- A test that contradicts the spec goes back to the agent that wrote it. If the spec doesn't settle who is right, ask the user
-- After 3 rounds that still fail, stop and show the user what is failing
+## 4. Review
 
-Without subagents, implement and verify in the main session under the same test plan. Do not simulate extra roles just to reproduce the handoffs.
+Everything is committed, so each check reads `<base>...HEAD`.
 
-## 5. Security and review
+1. **Against the request**: quote each item of the original request and each acceptance criterion, point to where the diff answers it, and sort the rest: **missing** (build it, or carry it to the report with the reason), **extra** (remove it, or ask when it may be wanted), **wrong** (fix it)
+2. **Code**: in Claude Code, the built-in `code-review` with `<base>...HEAD` as its target, waiting for its findings; elsewhere `scrutinize` on that diff, in a fresh subagent when you have one. Fix what the change introduced (a Nit only when you agree with it), do the refactoring `tdd` leaves to review, and list pre-existing bugs for follow-up. A rework or reject verdict, or a simpler approach that changes what was agreed, goes to the user
+3. **Security**, for the sensitive changes above: `security-review` in Claude Code when there is an `origin` remote. Otherwise run `scrutinize` in a fresh subagent, aimed at who can reach each changed entry point, whose records it reaches, what input it trusts and what money or stored data it changes; add the security part of `best-practices` when headers, cookies, rendered HTML or dependencies changed
+4. Rerun the checks the fixes touch, then `commit no-push` them
 
-Nothing is committed until step 7, and a plain diff leaves out files that are new. Mark them first, so every check below sees the whole change (`.story/` is excluded and stays out):
+Done when each missing, extra or wrong item is fixed, kept by the user or carried to the report, and each finding the change introduced is fixed, a Nit you declined, or left by the user's call.
 
-```bash
-git add -N .
-git diff --stat <base>   # every new file should be listed
-```
+## 5. Deliver
 
-Require a fresh Security agent when the change affects authorization/tenant isolation, destructive actions, money logic, schema/data migrations, a trust boundary (such as uploads, untrusted rendering or external input), or when the user/repo requires it. Use `references/roles/security.md` and grant its execution slot only after other test runs finish. For other changes, the main session performs a focused security check during code review. If an independent reviewer is required but unavailable, report that check as blocked rather than claiming an independent review.
-
-- Send in-scope findings to the implementation owner, then rerun the checks affected by the fix, including the regression test that demonstrated the finding
-- A finding that needs a business decision (who may cancel a paid invoice?) goes to the user
-
-Then run `git add -N .` again if files were added and review the final diff and directly affected callers yourself. Use relevant `code-review` or `best-practices` guidance for this scoped review; do not launch a whole-site audit unless required by the task. Fix defects introduced, exposed or made reachable by the change. Record unrelated pre-existing issues briefly for follow-up; don't write reproducer tests, refactor or fix them in this story. A serious existing issue that makes this change unsafe is still a blocker and must be reported.
-
-**Last, compare the result with what the user asked for**, since the spec can lose or bend a request on the way. Take the original request and its tickets line by line, quote each line, and point to where the diff answers it. Sort what doesn't match, apart from the code and security findings:
-
-- **missing**: asked for, not in the diff. Build it, or carry it to the report with the reason
-- **extra**: in the diff, not asked for. Remove it, or ask when it may be wanted
-- **wrong**: done, but not the way the line says. Fix it
-
-For a long list or several PR groups, give a fresh agent the request and the diff, without your own summary of either, so it can't inherit your reading.
-
-## 6. Evidence
-
-Every UI change gets screenshots, on every route. Criteria a screenshot can't show get the test that proves them and a short text sample from a real run.
-
-Call the `screenshot` skill with the approved `.story/<slug>/spec.md`, the comparison choice and the results of the tests already run. It owns how images are taken, marked, paired and listed in `evidence.md`. Capture in the same browser pass as the planned verification where you can. Dispatch an Evidence agent with `references/roles/evidence.md` only for missing captures substantial enough to justify a handoff.
-
-Then wait for the user to confirm the images, pairs and samples before step 7, and retake what they ask to change. Never open the PR with evidence the user hasn't confirmed. When a later fix changes a visible state, take that image again and show it again.
-
-## 7. Ship
-
-1. `verification-before-completion`: the main session owns the final verification plan from step 3. Run its commands against the final code, one at a time, and read the actual output before claiming success. A check already run by the main session after the last relevant edit can count; a summary from an agent alone cannot. Run the full suite when required by the repo/user or when shared changes cannot be covered reliably by scoped checks. Follow `references/verification.md` for invalidating results after edits, handling failures and reporting checks not run
-2. If the repo has a `wiki/`, record the decisions, failed approaches and traps from `progress.md` that later work needs there, following the `## Wiki` rules in `AGENTS.md`; if it has a `MEMORY.md` instead, move them into it: `.story/` never reaches the repo. Skip what the code, the spec issue or the commit message already says
-3. `commit`
-4. `pr`. Tell it the real tracker issues to close (one `Closes #<n>` per ticket in the group; local ticket numbers are not tracker issues), and give it `.story/<slug>/evidence.md` with the confirmed images, pairs and text samples. For a group blocked by the previous one, the base is that group's branch
-
-## 8. Report
-
-Start with the user's own list: every item of the original request, in their order and close to their words, with one of these beside it, in their language. An item that is not done is in the list too.
-
-- **done**: the AC id, image or test that shows it
-- **already there**: where it was
-- **not done**: why, and what it needs
-
-A request with a single item needs one line. Then keep it short, one block per PR:
-
-- URL, head → base, and the issues it closes
-- acceptance criteria covered by tests, and any that aren't
-- what is still open: findings left for the user, evidence skipped, checks that couldn't run or were left out
-- route chosen and observed elapsed time by phase, including user waits and repeated commands; distinguish estimates or unavailable timings from measured ones
-
-Leave `.story/` in place unless the user asks to remove it.
+Follow `references/delivery.md`: evidence, final verification, wiki, commit, `pr` and the report.

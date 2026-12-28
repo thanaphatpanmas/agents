@@ -1,10 +1,10 @@
 # Skills (`~/.agents/skills`)
 
-> **Last updated:** 2026-12-27 Asia/Bangkok (UTC+07:00)
+> **Last updated:** 2026-12-28 Asia/Bangkok (UTC+07:00)
 
 **[OpenCode](https://opencode.ai/docs/skills/)** อ่าน `~/.agents/skills` ได้โดยตรง ดูสถานะได้จากคอลัมน์ Agents ไม่ต้องคัดลอกไป `~/.config/opencode/skills` อีกชุด ใช้ `@ชื่อ-skill` เพื่อเรียกเอง เช่น `@story`
 
-`story`, `setup-wiki`, `to-tickets`, `setup-matt-pocock-skills`, `retro` และ `handoff` ตั้ง `disable-model-invocation: true` ใน `SKILL.md` อยู่แล้ว OpenCode จึงไม่ใส่คำอธิบายในรายการที่ส่งให้โมเดลทุกเทิร์น แต่ยังเรียกด้วยชื่อได้ ถ้าต้องการซ่อนเฉพาะใน OpenCode ให้ตั้ง `opencode/autoinvoke: false` ใต้ `metadata` ของ skill นั้น
+`story`, `setup-wiki`, `grill-me`, `grill-with-docs`, `to-spec`, `to-tickets`, `to-questionnaire`, `setup-matt-pocock-skills`, `improve-codebase-architecture`, `retro` และ `handoff` ตั้ง `disable-model-invocation: true` ใน `SKILL.md` อยู่แล้ว OpenCode จึงไม่ใส่คำอธิบายในรายการที่ส่งให้โมเดลทุกเทิร์น แต่ยังเรียกด้วยชื่อได้ ถ้าต้องการซ่อนเฉพาะใน OpenCode ให้ตั้ง `opencode/autoinvoke: false` ใต้ `metadata` ของ skill นั้น
 
 ## Sync และ Token
 
@@ -33,16 +33,19 @@
     <tr><th colspan="7" align="left">Instruction file</th></tr>
     <tr><td>AGENTS.md</td><td>✅ (symlink)</td><td>✅ (symlink)</td><td>✅ (symlink)</td><td><a href="https://github.com/thanaphatpanmas/agents/blob/main/AGENTS.md">AGENTS.md</a></td><td>1,121</td><td>—</td></tr>
     <tr><th colspan="7" align="left">วางแผนและจัดการงาน</th></tr>
-    <tr><td>grill-me</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/grill-me">grill-me</a></td><td>43</td><td>67</td></tr>
+    <tr><td>grill-me</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/grill-me">grill-me</a></td><td>0</td><td>36</td></tr>
     <tr><td>grilling</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/grilling">grilling</a></td><td>49</td><td>405</td></tr>
-    <tr><td>to-spec</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/to-spec">to-spec</a></td><td>45</td><td>626</td></tr>
+    <tr><td>grill-with-docs</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/grill-with-docs">grill-with-docs</a></td><td>0</td><td>60</td></tr>
+    <tr><td>domain-modeling</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/domain-modeling">domain-modeling</a></td><td>48</td><td>867</td></tr>
+    <tr><td>to-spec</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/to-spec">to-spec</a></td><td>0</td><td>632</td></tr>
     <tr><td>to-tickets</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/to-tickets">to-tickets</a></td><td>0</td><td>1,262</td></tr>
+    <tr><td>to-questionnaire</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/to-questionnaire">to-questionnaire</a></td><td>0</td><td>632</td></tr>
     <tr><td>setup-matt-pocock-skills</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/setup-matt-pocock-skills">setup-matt-pocock-skills</a></td><td>0</td><td>1,881</td></tr>
     <tr><td>setup-wiki</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/setup-wiki">setup-wiki</a></td><td>0</td><td>1,347</td></tr>
     <tr><td>wiki</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/wiki">wiki</a></td><td>78</td><td>833</td></tr>
     <tr><td>handoff</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/handoff">handoff</a></td><td>0</td><td>243</td></tr>
-    <tr><td>story</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/story">story</a></td><td>0</td><td>4,072</td></tr>
-    <tr><td>screenshot</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/screenshot">screenshot</a></td><td>165</td><td>2,211</td></tr>
+    <tr><td>story</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/story">story</a></td><td>0</td><td>2,219</td></tr>
+    <tr><td>screenshot</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/screenshot">screenshot</a></td><td>165</td><td>2,214</td></tr>
     <tr><td>commit</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/commit">commit</a></td><td>119</td><td>1,958</td></tr>
     <tr><td>pr</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/pr">pr</a></td><td>118</td><td>2,112</td></tr>
     <tr><td>workload</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/thanaphatpanmas/agents/tree/main/skills/workload">workload</a></td><td>123</td><td>2,729</td></tr>
@@ -64,10 +67,11 @@
     <tr><td>performance</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://officialskills.sh/addyosmani/skills/performance">performance</a></td><td>62</td><td>3,291</td></tr>
     <tr><td>seo</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://officialskills.sh/addyosmani/skills/seo">seo</a></td><td>59</td><td>3,234</td></tr>
     <tr><th colspan="7" align="left">Debug ทดสอบ และวิเคราะห์ระบบ</th></tr>
-    <tr><td>debug-mantra</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/thananon/9arm-skills/blob/main/skills/engineering/debug-mantra/SKILL.md">debug-mantra</a></td><td>117</td><td>1,104</td></tr>
+    <tr><td>diagnosing-bugs</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/diagnosing-bugs">diagnosing-bugs</a></td><td>53</td><td>2,034</td></tr>
     <tr><td>post-mortem</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/thananon/9arm-skills/blob/main/skills/engineering/post-mortem/SKILL.md">post-mortem</a></td><td>135</td><td>3,157</td></tr>
     <tr><td>tdd</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/tdd">tdd</a></td><td>46</td><td>833</td></tr>
     <tr><td>codebase-design</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/codebase-design">codebase-design</a></td><td>71</td><td>1,349</td></tr>
+    <tr><td>improve-codebase-architecture</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/improve-codebase-architecture">improve-codebase-architecture</a></td><td>0</td><td>1,343</td></tr>
     <tr><td>verification-before-completion</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/obra/superpowers/tree/main/skills/verification-before-completion">verification-before-completion</a></td><td>59</td><td>854</td></tr>
     <tr><td>playwright-cli</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://github.com/microsoft/playwright-cli/tree/main/skills/playwright-cli">playwright-cli</a></td><td>32</td><td>3,863</td></tr>
     <tr><th colspan="7" align="left">ค้นหาเอกสาร</th></tr>
@@ -78,9 +82,9 @@
     <tr><td>writing-for-agents</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/writing-for-agents">writing-for-agents</a></td><td>44</td><td>2,349</td></tr>
     <tr><td>retro</td><td>✅</td><td>✅ (symlink)</td><td>➖ (ใช้ ~/.agents)</td><td><a href="https://skills.sh/mattpocock/skills/retro">retro</a></td><td>0</td><td>955</td></tr>
     <tr><th colspan="7" align="left">รวม</th></tr>
-    <tr><td colspan="5">รวม skills 38 ตัว</td><td>3,320</td><td>—</td></tr>
+    <tr><td colspan="5">รวม skills 42 ตัว</td><td>3,216</td><td>—</td></tr>
     <tr><td colspan="5">ข้อความครอบ AGENTS และ mapping path</td><td>31</td><td>—</td></tr>
-    <tr><th colspan="5" align="left">รวมทั้งหมด (ประมาณ, o200k_base)</th><th>4,472</th><th>—</th></tr>
+    <tr><th colspan="5" align="left">รวมทั้งหมด (ประมาณ, o200k_base)</th><th>4,368</th><th>—</th></tr>
   </tbody>
 </table>
 

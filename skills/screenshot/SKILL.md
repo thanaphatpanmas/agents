@@ -36,7 +36,7 @@ Find the pages from this conversation and everything the branch changed against 
 2. `.story/<slug>/spec.md` of this branch
 3. The pages and changes you just found. Write the criteria yourself and mark each `(drafted)` in the list and in `evidence.md`, since nobody has agreed to them. Leave that word out of the images: they end up in the PR
 
-**Before/after** is on when the user asks for it. For *evidence* it is also on for a change to existing behavior or display and for a refactor that must look the same, and off for something new, where the before side has nothing to show, and for a one-line copy or style edit, where one image is enough. The user's words (`compare`, `no-compare`) override this. When it is on, read `references/before-after.md` now: it needs the old code running, and once files are edited that takes a second server, which waits for the user's yes.
+**Before/after** is on when the user asks for it. For *evidence* it is also on for a change to existing behavior or display and for a refactor that must look the same, and off for something new, where the before side has nothing to show, and for a one-line copy or style edit, where one image is enough. The user's words (`compare`, `no-compare`) override this. When it is on, read `references/before-after.md` now: it needs the old code running, and once code the app runs is edited that takes a second server, which waits for the user's yes.
 
 **End this step with a message to the user**, before any server or browser starts, so they can name a missing page before the time is spent: `5 images: AC1, AC2, AC3 (drafted from the diff), invoice list before/after`. Go on without waiting for an answer.
 

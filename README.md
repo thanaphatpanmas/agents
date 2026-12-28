@@ -17,11 +17,11 @@ Shared instructions and reusable skills for working with coding agents across pr
 | [Screenshot](skills/screenshot/SKILL.md) | Show finished work as annotated screenshots: the result, each acceptance criterion or before/after. |
 | [Setup Wiki](skills/setup-wiki/SKILL.md) | Give a project a `wiki/` as its memory, an AI diary of decisions, experiments and traps shared by Claude Code, Codex and OpenCode, that grows from one area to many modules. |
 | [Short Notes](skills/short-notes/SKILL.md) | Save concise, reusable personal notes. |
-| [Story](skills/story/SKILL.md) | Take a scoped change from an idea through planning and implementation. |
+| [Story](skills/story/SKILL.md) | Take an idea, issue, spec, bug or small change to a reviewed pull request by chaining the planning, build, review and delivery skills. |
 | [Wiki](skills/wiki/SKILL.md) | Work on a wiki from Setup Wiki: save what a session learned, ingest a source, answer from the wiki and lint it. |
 | [Workload](skills/workload/SKILL.md) | Summarize work from Git history and pull requests. |
 
-Commit, PR, Screenshot and Workload have tests in [`tests/`](tests/); see [how to run them](sync/skill-tests.md).
+Commit, PR, Screenshot and Workload have tests in [`tests/`](tests/), which also check the files Story links to; see [how to run them](sync/skill-tests.md).
 
 ## Agents in this repository
 

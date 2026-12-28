@@ -10,6 +10,7 @@ Read
 
 Write
 - When you make a decision, finish a round of experiments or hit a trap, add one file right away in `wiki/<area>/decisions/`, `experiments/` or `traps/`, named `YYYY-MM-DD-<slug>.md`, from `wiki/_templates/`, with `evidence` filled in. If no area fits, use `project`. A summary of an outside source goes in `wiki/<area>/sources/<slug>.md`.
+- Decisions live only here: when `domain-modeling` offers an ADR, add a decision file as above instead of creating `docs/adr/`. Domain terms go in the `GLOSSARY.md` it keeps.
 - One loop run is one experiment file with a row per attempt, discarded ones included. Create the file after the first attempt and append each later row as soon as it is measured, so nothing waits for the loop to end; past the size cap, continue in a new file that links back.
 - Apart from those rows, write each of those files once. Later, only change `status` and `superseded_by`, add missing `evidence`, or fill in what was not recorded. A README is edited in place to show what is true now.
 - When the current truth changes, update the area README and set `superseded_by` in the old file.
