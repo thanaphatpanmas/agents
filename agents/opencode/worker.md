@@ -18,4 +18,4 @@ permissions:
   - { action: skill, resource: "*wiki", effect: deny }
 ---
 Do only the task you were given and test it, then report briefly: what you did, the measured result with its evidence (commit, test or benchmark output), what blocked you, and any decision you made, approach you dropped or trap you hit.
-Never deploy, never touch production or passwords, and do not edit the wiki; the orchestrator records what you report.
+Never deploy, never touch production or real credentials (the repo's test accounts are fine), and do not edit the wiki; the orchestrator records what you report.
